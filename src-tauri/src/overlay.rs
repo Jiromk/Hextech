@@ -270,27 +270,39 @@ pub fn broadcast_state() {
     let _ = app().emit("overlay:control", st);
 }
 
-/// Lit la « taille d'interface » du HUD LoL (GlobalScale de Game.cfg).
+/// GlobalScale d'un dossier Config de LoL, pris dans le plus récemment écrit de game.cfg et PersistedSettings.json.
+fn hud_scale_in(dir: &std::path::Path) -> Option<f64> {
+    let (cfg, persisted) = (dir.join("game.cfg"), dir.join("PersistedSettings.json"));
+    let from_cfg = || {
+        let raw = std::fs::read_to_string(&cfg).ok()?;
+        raw.lines().find_map(|l| l.trim().strip_prefix("GlobalScale=")?.trim().parse::<f64>().ok())
+    };
+    let from_persisted = || {
+        let raw = read_json(&persisted)?;
+        let files = raw["files"].as_array()?;
+        let game = files.iter().find(|f| f["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case("game.cfg")))?;
+        let hud = game["sections"].as_array()?.iter().find(|s| s["name"] == "HUD")?;
+        let gs = hud["settings"].as_array()?.iter().find(|s| s["name"] == "GlobalScale")?;
+        gs["value"].as_str()?.parse::<f64>().ok()
+    };
+    let modified = |p: &std::path::Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+    if modified(&cfg) > modified(&persisted) { from_cfg().or_else(from_persisted) } else { from_persisted().or_else(from_cfg) }
+}
+
+/// Lit la « taille d'interface » du HUD LoL (GlobalScale).
 pub fn read_lol_hud_global_scale() -> f64 {
-    let mut candidates = vec![std::path::PathBuf::from("C:\\Riot Games\\League of Legends\\Config\\PersistedSettings.json")];
+    let mut candidates = vec![std::path::PathBuf::from("C:\\Riot Games\\League of Legends\\Config")];
     if let Some(inst) = read_json(&program_data_dir().join("Riot Games").join("RiotClientInstalls.json")) {
         if let Some(obj) = inst["associated_client"].as_object() {
             for k in obj.keys() {
                 if k.to_lowercase().contains("league of legends") {
-                    candidates.insert(0, std::path::Path::new(k).join("Config").join("PersistedSettings.json"));
+                    candidates.insert(0, std::path::Path::new(k).join("Config"));
                 }
             }
         }
     }
     for p in candidates {
-        let Some(raw) = read_json(&p) else { continue };
-        let val = raw["files"].as_array().and_then(|files| {
-            let game = files.iter().find(|f| f["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case("game.cfg")))?;
-            let hud = game["sections"].as_array()?.iter().find(|s| s["name"] == "HUD")?;
-            let gs = hud["settings"].as_array()?.iter().find(|s| s["name"] == "GlobalScale")?;
-            gs["value"].as_str()?.parse::<f64>().ok()
-        });
-        if let Some(v) = val.filter(|v| (0.0..=1.5).contains(v)) {
+        if let Some(v) = hud_scale_in(&p).filter(|v| (0.0..=1.5).contains(v)) {
             ov().lock().unwrap().lol_hud_scale = v;
             return v;
         }
@@ -956,8 +968,11 @@ pub async fn overlay_push_data(data: Value) -> CmdResult {
         }
         (started, ended, o.match_active, o.preview_active)
     };
-    if started {
+    if active {
+        // Relu à chaque envoi : la taille d'interface peut changer en cours de partie
         read_lol_hud_global_scale();
+    }
+    if started {
         // Fenêtre préparée seulement quand une partie démarre vraiment
         create_overlay_window();
     } else if ended {
@@ -982,4 +997,27 @@ pub async fn overlay_ready() -> CmdResult {
         let _ = app().emit("overlay:data", payload);
     }
     Ok(Value::Null)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hud_scale_prend_le_fichier_le_plus_recent() {
+        let dir = std::env::temp_dir().join(format!("hextech-hud-scale-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let persisted = r#"{"files":[{"name":"Game.cfg","sections":[{"name":"HUD","settings":[{"name":"GlobalScale","value":"0.1300"}]}]}]}"#;
+        std::fs::write(dir.join("PersistedSettings.json"), persisted).unwrap();
+        assert_eq!(hud_scale_in(&dir), Some(0.13));
+        std::thread::sleep(Duration::from_millis(50));
+        std::fs::write(dir.join("game.cfg"), "[General]\nWidth=1920\n[HUD]\nShopScale=0.1400\nGlobalScale=0.5300\n").unwrap();
+        assert_eq!(hud_scale_in(&dir), Some(0.53));
+        std::thread::sleep(Duration::from_millis(50));
+        std::fs::write(dir.join("PersistedSettings.json"), persisted).unwrap();
+        assert_eq!(hud_scale_in(&dir), Some(0.13));
+        std::fs::write(dir.join("PersistedSettings.json"), "{").unwrap();
+        assert_eq!(hud_scale_in(&dir), Some(0.53));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
