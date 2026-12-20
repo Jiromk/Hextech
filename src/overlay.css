@@ -1,0 +1,1339 @@
+@font-face {
+  font-family: 'Cinzel';
+  src: url('fonts/Cinzel.ttf') format('truetype');
+  font-weight: 400 800;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('fonts/PlusJakartaSans.ttf') format('truetype');
+  font-weight: 400 800;
+}
+
+:root {
+  --serif: 'Cinzel', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --gold: #c8aa6e;
+  --gold-bright: #f0e6d2;
+  --gold-dark: #785a28;
+  --gold-deep: #463714;
+  --cyan: #0ac8b9;
+  --cyan-soft: #5eead4;
+  --loss: #f06272;
+  --amber: #f3b552;
+  --text: #e8e0cc;
+  --muted: #989282;
+}
+
+* { box-sizing: border-box; user-select: none; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: var(--sans);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Cadre principal Hextech Piltover (opacité profonde, zéro transparence parasite) ---------- */
+.ov-shell {
+  position: relative;
+  width: min(1450px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(95% 75% at 50% 0%, #0e2636 0%, #06101a 56%, #03080f 100%);
+  border: 1px solid #967537;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 230, 210, 0.08),
+    0 0 0 1px #01060c,
+    0 30px 90px rgba(0, 0, 0, 0.95);
+  animation: ovAppear 130ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ov-shell[hidden] { display: none !important; }
+
+@keyframes ovAppear {
+  from { opacity: 0; transform: scale(0.986) translateY(-5px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ov-shell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #4b3917, #c8aa6e 28%, #f0e6d2 50%, #c8aa6e 72%, #4b3917);
+  z-index: 5;
+  pointer-events: none;
+}
+.ov-shell::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(200, 170, 110, 0.12);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ---------- Barre supérieure ---------- */
+.ov-topbar {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  height: 50px;
+  padding: 0 18px;
+  background: linear-gradient(180deg, #091724, #040c15);
+  border-bottom: 1px solid #4e3d1b;
+}
+
+.ov-brand { display: flex; align-items: center; gap: 10px; }
+.ov-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+}
+.ov-title {
+  font: 700 14.5px var(--serif);
+  letter-spacing: 0.15em;
+  color: var(--gold-bright);
+}
+.ov-clock {
+  margin-left: 4px;
+  padding: 2px 9px;
+  background: rgba(10, 200, 185, 0.11);
+  border: 1px solid rgba(94, 234, 212, 0.34);
+  color: var(--cyan-soft);
+  font: 700 12px var(--serif);
+  letter-spacing: 0.06em;
+}
+
+.ov-nav { display: flex; align-items: stretch; gap: 4px; }
+.ov-nav button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 24px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font: 700 12px var(--serif);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.ov-nav button:hover {
+  color: var(--gold-bright);
+  background: linear-gradient(0deg, rgba(200, 170, 110, 0.15), transparent 68%);
+}
+.ov-nav button.active {
+  color: var(--gold-bright);
+  background: linear-gradient(0deg, rgba(200, 170, 110, 0.18), transparent 64%);
+}
+.ov-nav button.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 30px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12' fill='none'%3E%3Cpolygon points='3,0 31,0 17,11' fill='%2307121b'/%3E%3Cpath d='M1 1L17 11L33 1' stroke='%23c8aa6e' stroke-width='1.6'/%3E%3Cpath d='M7 1L17 7.4L27 1' stroke='%23f0e6d2' stroke-width='1' opacity='0.85'/%3E%3C/svg%3E") center top / contain no-repeat;
+}
+.ov-nav button.active::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f0e6d2, transparent);
+}
+.tab-svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+.ov-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.ov-obj {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  background: #040b13;
+  border: 1px solid #283741;
+}
+.ov-obj svg { width: 14px; height: 14px; flex-shrink: 0; }
+.ov-obj.drake svg { color: #e89b48; }
+.ov-obj.baron svg { color: #c074ff; }
+.ov-obj b { font: 700 11.5px var(--serif); color: var(--gold-bright); }
+.ov-obj.ready { border-color: rgba(94, 234, 212, 0.42); background: rgba(10, 200, 185, 0.08); }
+.ov-obj.ready b { color: var(--cyan-soft); }
+
+.ov-calib-btn {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  background: rgba(8, 22, 34, 0.9);
+  border: 1px solid #354752;
+  color: var(--muted);
+  font: 700 10px var(--serif);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.ov-calib-btn svg { width: 13px; height: 13px; color: var(--gold); }
+.ov-calib-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: rgba(200, 170, 110, 0.12);
+}
+
+.ov-keycap {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  background: #030a12;
+  border: 1px solid #6b5326;
+  color: var(--gold);
+  font: 700 10.5px var(--serif);
+  letter-spacing: 0.06em;
+}
+.ov-close {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid #38464f;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ov-close:hover { border-color: var(--gold); color: var(--gold-bright); }
+.ov-close svg { width: 13px; height: 13px; }
+
+/* ---------- Arène 5v5 alignée au pixel ---------- */
+.ov-content {
+  position: relative;
+  z-index: 6;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+}
+.ov-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ov-team-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 10px 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(200, 170, 110, 0.2);
+}
+.ov-tb-left { display: flex; align-items: center; gap: 8px; }
+.ov-team-dot { width: 7px; height: 7px; transform: rotate(45deg); }
+.ov-team.ally .ov-team-dot { background: var(--cyan-soft); box-shadow: 0 0 8px var(--cyan); }
+.ov-team.enemy .ov-team-dot { background: var(--loss); box-shadow: 0 0 8px var(--loss); }
+
+.ov-team-bar h2 {
+  margin: 0;
+  font: 700 12px var(--serif);
+  letter-spacing: 0.15em;
+}
+.ov-team.ally .ov-team-bar h2 { color: var(--cyan-soft); }
+.ov-team.enemy .ov-team-bar h2 { color: var(--loss); }
+
+.ov-team-kills {
+  margin-left: 4px;
+  font: 700 15.5px var(--serif);
+  color: var(--gold-bright);
+}
+.ov-tb-pills { display: flex; align-items: center; gap: 6px; }
+.ov-tpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 2px 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #283842;
+  color: var(--muted);
+}
+.ov-tpill b { color: var(--gold-bright); }
+
+.ov-roster { display: flex; flex-direction: column; gap: 7px; }
+
+/* ---------- Carte Joueur Hextech : hauteur fixe 88px & compartiment objets isolé ---------- */
+.ov-pcard {
+  position: relative;
+  overflow: hidden;
+  height: 88px;
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) 174px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, #091724 0%, #06101a 60%, #050d16 100%);
+  border: 1px solid #23333e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.ov-team.ally .ov-pcard { border-left: 3px solid var(--cyan-soft); }
+.ov-team.enemy .ov-pcard { border-left: 3px solid var(--loss); }
+.ov-pcard.me {
+  border-color: #a6823a;
+  border-left: 3px solid #f0e6d2 !important;
+  background: linear-gradient(90deg, rgba(200, 170, 110, 0.2) 0%, #081521 55%, #050d16 100%);
+  box-shadow: inset 0 0 22px rgba(200, 170, 110, 0.1);
+}
+
+.ov-splash {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 230px;
+  background: center 20% / cover no-repeat;
+  opacity: 0.15;
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.45) 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.45) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+.ov-c-hero, .ov-c-mid, .ov-c-live { position: relative; z-index: 1; }
+
+/* Compartiment 1 : Portrait net + Sorts + Rune */
+.ov-c-hero { display: flex; align-items: center; gap: 6px; }
+.ov-avatar-wrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; }
+.ov-avatar {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #967537;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  object-fit: cover;
+  display: block;
+}
+.ov-lvl {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  min-width: 18px;
+  height: 15px;
+  padding: 0 3px;
+  background: #020912;
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  font-size: 9.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.ov-spells { display: flex; flex-direction: column; gap: 3px; }
+.ov-sp { width: 19px; height: 19px; border: 1px solid #344550; object-fit: cover; display: block; background: #030a11; }
+.ov-perk {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #6b5326;
+  background: #030a11;
+  object-fit: cover;
+}
+
+/* Compartiment 2 : 3 lignes structurées sans aucun débordement */
+.ov-c-mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ov-mid-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.ov-id-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ov-role-inline {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.ov-role-inline svg { width: 100%; height: 100%; }
+.ov-cname { font-weight: 700; font-size: 13px; color: var(--gold-bright); white-space: nowrap; }
+.ov-sname {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-rk-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ov-crest { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.ov-rank-txt { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+.ov-wr-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border: 1px solid #2f404a;
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+.wr-hi { color: #6ee7c8; border-color: rgba(110, 231, 200, 0.42); background: rgba(10, 200, 185, 0.12); }
+.wr-top { color: #f7d983; border-color: rgba(247, 217, 131, 0.52); background: rgba(200, 170, 110, 0.18); }
+.wr-lo { color: #ff8290; border-color: rgba(255, 130, 144, 0.42); background: rgba(240, 98, 114, 0.12); }
+
+/* Ligne 2 : Badges Hextech forgés double-chambre + Bilan sur le champion actuel */
+.ov-mid-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ov-cur-stat {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-cur-stat b { color: var(--gold-bright); }
+
+/* Badges forgés Hextech double-chambre */
+.s-tag {
+  display: inline-flex;
+  align-items: stretch;
+  height: 19px;
+  padding: 0;
+  border: 1px solid #3c4e59;
+  background: #07131e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 4px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+.st-medallion {
+  width: 19px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #273844, #15212a);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e4eef5;
+}
+.st-medallion svg { width: 11px; height: 11px; }
+.st-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6.5px;
+  font: 700 9.5px/1 var(--sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.s-tag.otp { border-color: #d4ae52; background: linear-gradient(90deg, rgba(212, 174, 82, 0.22), rgba(14, 22, 30, 0.95)); }
+.s-tag.otp .st-medallion { background: linear-gradient(180deg, #e5be62, #8f681c); color: #130d02; border-right-color: rgba(255, 240, 190, 0.35); }
+.s-tag.otp .st-label { color: #ffeaa3; }
+
+.s-tag.main { border-color: #ad873a; background: linear-gradient(90deg, rgba(200, 170, 110, 0.18), rgba(10, 19, 28, 0.95)); }
+.s-tag.main .st-medallion { background: linear-gradient(180deg, #c8aa6e, #735522); color: #110c02; }
+.s-tag.main .st-label { color: #f4dfa8; }
+
+.s-tag.first { border-color: #e59324; background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(14, 18, 25, 0.95)); }
+.s-tag.first .st-medallion { background: linear-gradient(180deg, #f59e0b, #a34806); color: #170900; }
+.s-tag.first .st-label { color: #ffdfa0; }
+
+.s-tag.lowgames { border-color: #a86628; background: linear-gradient(90deg, rgba(194, 120, 50, 0.16), rgba(12, 18, 25, 0.95)); }
+.s-tag.lowgames .st-medallion { background: linear-gradient(180deg, #c67d38, #734012); color: #fff3e0; }
+.s-tag.lowgames .st-label { color: #f3cba0; }
+
+.s-tag.hot { border-color: #20b297; background: linear-gradient(90deg, rgba(16, 185, 156, 0.18), rgba(8, 20, 27, 0.95)); }
+.s-tag.hot .st-medallion { background: linear-gradient(180deg, #14b8a6, #0d685f); color: #eafffb; }
+.s-tag.hot .st-label { color: #8ef5dc; }
+
+.s-tag.cold { border-color: #3e7bd1; background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), rgba(8, 18, 29, 0.95)); }
+.s-tag.cold .st-medallion { background: linear-gradient(180deg, #3b82f6, #1d469e); color: #eff6ff; }
+.s-tag.cold .st-label { color: #b6d8ff; }
+
+.s-tag.autofill { border-color: #d9435f; background: linear-gradient(90deg, rgba(225, 29, 72, 0.2), rgba(15, 14, 22, 0.95)); }
+.s-tag.autofill .st-medallion { background: linear-gradient(180deg, #e11d48, #83122c); color: #fff1f2; }
+.s-tag.autofill .st-label { color: #feb8c5; }
+
+.s-tag.smurf { border-color: #9e56e8; background: linear-gradient(90deg, rgba(147, 51, 234, 0.22), rgba(13, 14, 25, 0.95)); }
+.s-tag.smurf .st-medallion { background: linear-gradient(180deg, #a855f7, #5b1d99); color: #faf5ff; }
+.s-tag.smurf .st-label { color: #e5c7ff; }
+
+.s-tag.duo1 { border-color: #38bdf8; background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(8, 19, 31, 0.96)); }
+.s-tag.duo1 .st-medallion { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #f0f9ff; }
+.s-tag.duo1 .st-label { color: #bae6fd; }
+
+.s-tag.duo2 { border-color: #f472b6; background: linear-gradient(90deg, rgba(244, 114, 182, 0.22), rgba(18, 12, 26, 0.96)); }
+.s-tag.duo2 .st-medallion { background: linear-gradient(180deg, #ec4899, #9d174d); color: #fdf2f8; }
+.s-tag.duo2 .st-label { color: #fbcfe8; }
+
+.s-tag.role { border-color: #4b5d69; }
+.s-tag.role .st-medallion { color: var(--gold); }
+.s-tag.role .st-label { color: #cfc9ba; }
+
+.s-tag.bot { border-color: #2f3e48; opacity: 0.85; }
+.s-tag.bot .st-label { color: var(--muted); }
+
+/* Ligne 3 : Top 3 Champions les plus joués (contenus à 100 % dans la colonne centrale) */
+.ov-mid-pool {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ov-pool-lbl {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.ov-main-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 1px 6px 1px 1px;
+  background: #040b13;
+  border: 1px solid #263641;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.ov-main-chip.current {
+  border-color: var(--gold);
+  background: rgba(200, 170, 110, 0.16);
+}
+.ov-main-chip img { width: 16px; height: 16px; object-fit: cover; display: block; }
+.ov-main-chip small { color: var(--muted); font-size: 9.5px; }
+
+/* Compartiment 3 : Score live KDA/CS + Objets (séparé par une cloison verticale Hextech) */
+.ov-c-live {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 7px;
+  height: 100%;
+  padding-left: 11px;
+  border-left: 1px solid rgba(200, 170, 110, 0.14);
+}
+.ov-kda-line { display: flex; align-items: baseline; gap: 7px; font-size: 13px; white-space: nowrap; }
+.ov-kda-line b { font-weight: 700; color: var(--gold-bright); }
+.ov-kda-line b em { font-style: normal; color: var(--loss); }
+.ov-cs { font-size: 10.5px; color: var(--muted); }
+.ov-items { display: flex; align-items: center; gap: 2px; }
+.ov-it {
+  width: 20px;
+  height: 20px;
+  background: #030911;
+  border: 1px solid #26353f;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+.ov-it.filled { border-color: #655027; }
+.ov-it.trinket { border-radius: 50%; margin-left: 3px; }
+
+/* ---------- Vue 2 : Build OP.GG complet & ergonomique ---------- */
+.ov-build-head {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  margin-bottom: 12px;
+  background: #07131f;
+  border: 1px solid #5e4a22;
+}
+.ov-bh-splash {
+  position: absolute;
+  inset: 0;
+  background: right 20% / cover no-repeat;
+  opacity: 0.22;
+  mask-image: linear-gradient(270deg, #000 0%, transparent 76%);
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, transparent 76%);
+  pointer-events: none;
+}
+.ov-bh-left, .ov-bh-right { position: relative; z-index: 1; }
+.ov-bh-left { display: flex; align-items: center; gap: 14px; }
+.ov-bh-left img { width: 52px; height: 52px; border: 1px solid var(--gold); }
+.ov-bh-left h3 { margin: 0; font: 700 18px var(--serif); color: var(--gold-bright); }
+.ov-bh-pills { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+.ov-pill {
+  font-size: 11px;
+  padding: 2px 9px;
+  background: rgba(3, 10, 17, 0.85);
+  border: 1px solid #2e3e48;
+}
+.ov-pill.gold { border-color: var(--gold-dark); color: var(--gold-bright); }
+
+.ov-bh-right { display: flex; align-items: center; gap: 14px; }
+.ov-spell-opt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: rgba(3, 10, 17, 0.86);
+  border: 1px solid #2c3c46;
+}
+.ov-spell-opt img { width: 28px; height: 28px; border: 1px solid var(--gold-dark); }
+.ov-spell-opt small { font-size: 10.5px; color: var(--cyan-soft); font-weight: 700; margin-left: 3px; }
+
+.ov-build-grid {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 14px;
+}
+.ov-bcard {
+  padding: 13px 15px;
+  background: #06111c;
+  border: 1px solid #23343f;
+}
+.ov-bcard h4 {
+  margin: 0 0 10px;
+  font: 700 11px var(--serif);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid rgba(200, 170, 110, 0.18);
+  padding-bottom: 6px;
+}
+
+/* Arbres de runes Primaire & Secondaire structurés */
+.ov-trees {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ov-tree-box {
+  padding: 9px 10px;
+  background: #040b13;
+  border: 1px solid #1e2d37;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ov-tree-title {
+  font: 700 10px var(--serif);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.ov-rune-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.ov-rune-row img { width: 24px; height: 24px; flex-shrink: 0; }
+.ov-rune-row.keystone {
+  padding: 5px 7px;
+  background: rgba(200, 170, 110, 0.12);
+  border: 1px solid rgba(200, 170, 110, 0.35);
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+.ov-rune-row.keystone img { width: 30px; height: 30px; }
+.ov-shards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ov-shard {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #4d3e20;
+  background: #08131d;
+  padding: 2px;
+}
+
+/* Matrice de compétences 4 lignes (Q/W/E/R) x 15 niveaux numérotés */
+.ov-prio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.ov-prio-pills { display: inline-flex; align-items: center; gap: 5px; }
+.ov-prio-tag {
+  padding: 1px 8px;
+  font-weight: 700;
+  font-size: 11px;
+  border: 1px solid #354652;
+  background: #040b13;
+}
+.ov-prio-tag.q { color: #5eead4; border-color: rgba(94, 234, 212, 0.4); }
+.ov-prio-tag.w { color: #7ab0ff; border-color: rgba(122, 176, 255, 0.4); }
+.ov-prio-tag.e { color: #e6c36e; border-color: rgba(230, 195, 110, 0.4); }
+
+.ov-skill-table { display: flex; flex-direction: column; gap: 3px; }
+.ov-sk-row {
+  display: grid;
+  grid-template-columns: 24px repeat(15, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+}
+.ov-sk-key { font: 700 11px var(--serif); color: var(--gold-bright); }
+.ov-sk-key.is-target { color: #ffeaa3; text-shadow: 0 0 8px rgba(245, 210, 110, 0.7); }
+.ov-sk-lvl-head {
+  height: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  color: var(--muted);
+}
+.ov-sk-lvl-head.is-cur {
+  background: linear-gradient(180deg, #f5df9e, #c89b3c);
+  color: #120c02;
+  font-weight: 800;
+}
+.ov-sk-cell {
+  height: 20px;
+  display: grid;
+  place-items: center;
+  background: #040a11;
+  border: 1px solid #17232c;
+  font-size: 9.5px;
+  color: transparent;
+}
+.ov-sk-cell.is-col { border-color: rgba(200, 170, 110, 0.32); background: rgba(200, 170, 110, 0.06); }
+.ov-sk-cell.on { font-weight: 700; }
+.ov-sk-cell.on.q { color: #5eead4; background: rgba(10, 200, 185, 0.16); border-color: rgba(94, 234, 212, 0.5); }
+.ov-sk-cell.on.w { color: #8cbaff; background: rgba(82, 140, 245, 0.16); border-color: rgba(122, 176, 255, 0.5); }
+.ov-sk-cell.on.e { color: #f0d07a; background: rgba(200, 170, 110, 0.18); border-color: rgba(230, 195, 110, 0.5); }
+.ov-sk-cell.on.r { color: #ff98a3; background: rgba(240, 98, 114, 0.22); border-color: rgba(255, 138, 151, 0.6); }
+.ov-sk-cell.is-next {
+  border-color: #fff2c2 !important;
+  box-shadow: 0 0 11px rgba(245, 215, 125, 0.75), inset 0 0 7px rgba(255, 240, 185, 0.4);
+  transform: scale(1.08);
+  z-index: 2;
+}
+
+/* Colonne droite Build : Départ/Bottes séparés + Core + 3 colonnes 4e/5e/6e objets */
+.ov-top-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ov-subbox {
+  padding: 8px 10px;
+  background: #040b13;
+  border: 1px solid #1e2d37;
+}
+.ov-sub-lbl {
+  display: block;
+  font: 700 9.5px var(--serif);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.ov-opt-list { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ov-opt-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: #07131f;
+  border: 1px solid #273742;
+}
+.ov-opt-group img { width: 28px; height: 28px; border: 1px solid var(--gold-dark); }
+.ov-opt-wr { font-size: 10.5px; font-weight: 700; color: var(--cyan-soft); margin-left: 2px; }
+.ov-or { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+
+.ov-core-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ov-core-card {
+  padding: 8px 10px;
+  background: #040b13;
+  border: 1px solid #1e2d37;
+}
+.ov-core-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.ov-core-head b { color: var(--cyan-soft); }
+.ov-core-chain { display: flex; align-items: center; gap: 6px; }
+.ov-core-chain img { width: 32px; height: 32px; border: 1px solid var(--gold-dark); }
+.ov-arrow { color: var(--gold); font-size: 13px; }
+
+.ov-sit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.ov-sit-col {
+  padding: 8px 10px;
+  background: #040b13;
+  border: 1px solid #1e2d37;
+}
+.ov-sit-items { display: flex; flex-direction: column; gap: 5px; }
+.ov-sit-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+}
+.ov-sit-row.is-anticomp {
+  padding: 2px 4px;
+  margin: 0 -4px;
+  background: rgba(10, 200, 185, 0.13);
+  border: 1px solid rgba(94, 234, 212, 0.45);
+}
+.ov-ac-star { color: #ffe89e; font-size: 10.5px; flex-shrink: 0; }
+
+.ov-anticomp-box {
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, rgba(10, 200, 185, 0.1), rgba(4, 11, 19, 0.95));
+  border: 1px solid rgba(94, 234, 212, 0.4);
+}
+.ov-ac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+.ov-ac-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #040b13;
+  border: 1px solid #26434d;
+}
+.ov-ac-item { width: 28px; height: 28px; border: 1px solid var(--gold); flex-shrink: 0; }
+.ov-ac-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ov-ac-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.ov-ac-top b { font-size: 11px; color: var(--gold-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-ac-tag {
+  padding: 1px 4px;
+  font: 800 8.5px var(--serif);
+  background: rgba(10, 200, 185, 0.2);
+  border: 1px solid rgba(94, 234, 212, 0.5);
+  color: var(--cyan-soft);
+  flex-shrink: 0;
+}
+.ov-ac-copy small { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-ac-foes { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.ov-ac-foe { width: 18px; height: 18px; border: 1px solid #8a414c; object-fit: cover; }
+.ov-sit-row img { width: 25px; height: 25px; border: 1px solid #594620; flex-shrink: 0; }
+.ov-sit-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.ov-sit-wr { font-weight: 700; font-size: 10.5px; color: var(--cyan-soft); flex-shrink: 0; }
+
+/* Counters rapides en bas du build */
+.ov-counters-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ov-cnt-list { display: flex; gap: 6px; flex-wrap: wrap; }
+.ov-cnt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 2px;
+  background: #07131f;
+  border: 1px solid #253540;
+  font-size: 10.5px;
+}
+.ov-cnt-chip img { width: 20px; height: 20px; object-fit: cover; }
+
+/* Tooltip flottant */
+.ov-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 500;
+  max-width: 265px;
+  padding: 7px 10px;
+  background: #0d131a;
+  border: 1px solid var(--gold-dark);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.88);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+.ov-tooltip.visible { opacity: 1; }
+.ov-tooltip b { display: block; font: 700 11.5px var(--serif); color: var(--gold-bright); }
+.ov-tooltip span { font-size: 10.5px; color: var(--muted); }
+
+/* ============================================================================
+   WIDGETS HUD PERMANENTS EN JEU (TIMERS SORTS ADVERSES + SURBRILLANCE SORTS)
+   ============================================================================ */
+.hud-preview-bar {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 15px;
+  background: linear-gradient(180deg, #0a1b2a, #050f19);
+  border: 1px solid #a6823a;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(240, 230, 210, 0.14);
+}
+.hud-preview-bar[hidden] { display: none !important; }
+
+.hpb-logo { width: 24px; height: 24px; object-fit: contain; }
+.hpb-copy { display: flex; flex-direction: column; gap: 1px; }
+.hpb-copy b {
+  font: 700 11px var(--serif);
+  letter-spacing: 0.11em;
+  color: var(--gold-bright);
+}
+.hpb-copy span { font-size: 11px; color: var(--muted); }
+.hpb-btn {
+  height: 28px;
+  padding: 0 12px;
+  background: #071420;
+  border: 1px solid #594722;
+  color: var(--gold-bright);
+  font: 700 10.5px var(--serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hpb-btn:hover { border-color: var(--gold-bright); background: rgba(200, 170, 110, 0.16); }
+.hpb-btn.sm {
+  width: 26px;
+  padding: 0;
+  font-size: 14px;
+}
+.hpb-scale-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-left: 1px solid rgba(200, 170, 110, 0.22);
+  border-right: 1px solid rgba(200, 170, 110, 0.22);
+}
+.hpb-scale-ctrl span {
+  font: 700 10px var(--serif);
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-right: 2px;
+}
+.hpb-btn.primary {
+  border-color: var(--cyan);
+  background: linear-gradient(180deg, rgba(10, 200, 185, 0.24), rgba(6, 70, 82, 0.5));
+  color: #e6ffff;
+}
+.hpb-btn.primary:hover { border-color: #99f6e4; }
+
+/* ---------- Widget 1 : Têtes des champions alliés & adverses ---------- */
+.ch-widget {
+  position: fixed;
+  z-index: 40;
+  right: 10px;
+  top: 26%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px 7px;
+  background: linear-gradient(180deg, rgba(6, 16, 25, 0.78), rgba(3, 9, 15, 0.7));
+  border: 1px solid rgba(168, 134, 68, 0.55);
+  border-radius: 26px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+.ch-widget[hidden] { display: none !important; }
+.ch-grip {
+  width: 100%;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--gold);
+  cursor: grab;
+}
+.ch-grip:active { cursor: grabbing; }
+.ch-grip > svg { width: 14px; height: 6px; opacity: 0.55; }
+.ch-grip:hover > svg { opacity: 1; }
+.ch-toggle {
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--gold);
+  cursor: pointer;
+}
+.ch-toggle:hover { color: var(--gold-bright); border-color: rgba(200, 170, 110, 0.45); }
+.ch-toggle svg { width: 11px; height: 11px; transition: transform 0.15s; }
+.ch-widget.collapsed { padding-bottom: 4px; }
+.ch-widget.collapsed .ch-cols { display: none; }
+.ch-widget.collapsed .ch-toggle svg { transform: rotate(180deg); }
+.ch-list { display: flex; flex-direction: column; gap: 7px; }
+.ch-cols { display: flex; gap: 6px; }
+.ch-list.ally { padding-right: 6px; border-right: 1px solid rgba(200, 170, 110, 0.25); }
+.ch-list.ally .ch-head:not([class*="wr-"]) { --ring: #3d6f9e; }
+.ch-head.me .ch-portrait { outline: 1px solid var(--gold-bright); outline-offset: 2px; }
+
+.ch-head {
+  --ring: #8a414c;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  cursor: default;
+}
+.ch-head[class*="wr-"] { background: none; border: 0; }
+.ch-head.wr-hi { --ring: #3fbfa6; }
+.ch-head.wr-top { --ring: #e2bf62; }
+.ch-head.wr-lo { --ring: #c9505f; }
+.ch-portrait {
+  width: 40px;
+  height: 40px;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #030911;
+  border: 2px solid var(--ring);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.6);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.ch-head.hover .ch-portrait {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 12px var(--ring);
+}
+.ch-role {
+  position: absolute;
+  left: -3px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #050f19;
+  border: 1px solid rgba(200, 170, 110, 0.6);
+  color: var(--gold-bright);
+  pointer-events: none;
+}
+.ch-role svg { width: 100%; height: 100%; }
+.ch-crest {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 19px;
+  height: 19px;
+  filter: drop-shadow(0 1px 2px #000);
+  pointer-events: none;
+}
+
+/* Carte d'infos au survol */
+.ch-card {
+  position: fixed;
+  z-index: 95;
+  left: 0;
+  top: 0;
+  width: 280px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1c2b, #050f19);
+  border: 1px solid #a6823a;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(240, 230, 210, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
+  pointer-events: none;
+}
+.ch-card.visible { opacity: 1; visibility: visible; transform: none; }
+.chc-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 11px;
+  border-bottom: 1px solid rgba(200, 170, 110, 0.3);
+  overflow: hidden;
+}
+.chc-splash {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 22%;
+  opacity: 0.38;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.chc-head > :not(.chc-splash) { position: relative; }
+.chc-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+}
+.chc-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.chc-id b { font: 700 14px var(--serif); color: var(--gold-bright); letter-spacing: 0.03em; }
+.chc-id span { font-size: 11px; color: var(--text); opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chc-role { width: 18px; height: 18px; color: var(--gold); }
+.chc-role svg { width: 100%; height: 100%; }
+
+.chc-body { display: flex; flex-direction: column; gap: 9px; padding: 10px 11px 11px; }
+.chc-muted { font-size: 12px; color: var(--muted); }
+.chc-rank { display: flex; align-items: center; gap: 7px; font: 700 12.5px var(--sans); color: var(--gold-bright); }
+.chc-rank img { width: 24px; height: 24px; }
+.chc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.chc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 7px;
+  background: rgba(3, 9, 15, 0.6);
+  border: 1px solid rgba(34, 52, 64, 0.9);
+  color: var(--gold-bright);
+}
+.chc-stat small { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chc-stat b { font-size: 14px; background: none; border: 0; }
+.chc-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.chc-sec { font: 700 9.5px var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: -4px; }
+.chc-mains { display: flex; gap: 5px; }
+.chc-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 2px;
+  background: rgba(3, 9, 15, 0.6);
+  border: 1px solid rgba(34, 52, 64, 0.9);
+  color: var(--gold-bright);
+}
+.chc-main.current { border-color: var(--gold); }
+.chc-main img { width: 26px; height: 26px; border-radius: 50%; margin-bottom: 2px; }
+/* Recadre le liseré sombre intégré aux icônes de champion pour remplir le cercle */
+.ch-portrait, .chc-icon, .chc-main img { object-fit: cover; object-view-box: inset(10%); }
+.chc-main b { font-size: 12px; background: none; border: 0; }
+.chc-main small { font-size: 10px; color: var(--muted); }
+.chc-live {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 7px;
+  border-top: 1px solid rgba(200, 170, 110, 0.18);
+  font-size: 11.5px;
+  color: var(--text);
+}
+.chc-live em { font-style: normal; color: var(--loss); }
+
+/* ---------- Widget 2 : Surbrillance directe sur le vrai sort du HUD League of Legends ---------- */
+.skill-hud-overlay {
+  position: fixed;
+  z-index: 42;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+.skill-hud-overlay[hidden] { display: none !important; }
+
+/* En mode Aperçu / Calibrage uniquement : affiche le gabarit fantôme des 4 emplacements A/Z/E/R déplaçable (zéro décalage grâce au ::before) */
+.skill-hud-overlay.is-calibrating {
+  pointer-events: auto;
+  cursor: grab;
+}
+.skill-hud-overlay.is-calibrating::before {
+  content: '';
+  position: absolute;
+  inset: -7px -9px;
+  background: rgba(5, 14, 23, 0.48);
+  border: 1px dashed rgba(200, 170, 110, 0.55);
+  pointer-events: auto;
+}
+.skill-hud-overlay.is-calibrating:active { cursor: grabbing; }
+
+.skill-hud-slots {
+  display: flex;
+  align-items: center;
+  gap: var(--hud-slot-gap, 6px);
+}
+
+.sh-slot {
+  position: relative;
+  width: var(--hud-slot-size, 37px);
+  height: var(--hud-slot-size, 37px);
+  background: transparent;
+  border: 1px solid transparent;
+  pointer-events: none;
+}
+
+/* Repères fantômes visibles UNIQUEMENT pendant le mode Aperçu HUD (invisibles à 100 % en vraie partie) */
+.sh-ghost-key {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  font: 700 11px var(--serif);
+  color: rgba(240, 230, 210, 0.55);
+}
+.skill-hud-overlay.is-calibrating .sh-slot {
+  border: 1px dashed rgba(200, 170, 110, 0.38);
+  background: rgba(8, 20, 31, 0.38);
+}
+.skill-hud-overlay.is-calibrating .sh-ghost-key {
+  display: grid;
+}
+
+/* Cadre de surbrillance pure : centre 100 % transparent pour laisser voir l'icône réelle du sort dans LoL */
+.sh-glow-frame {
+  display: none;
+  position: absolute;
+  inset: -2px;
+  border: 2px solid #ffe89e;
+  background: transparent;
+}
+/* Coins ciselés Hextech */
+.sh-glow-frame::before,
+.sh-glow-frame::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(94, 234, 212, 0.72);
+  pointer-events: none;
+}
+
+.sh-chevron {
+  display: none;
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 14px;
+  place-items: center;
+  color: #ffe89e;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.95)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.95));
+}
+.sh-chevron svg { width: 100%; height: 100%; }
+
+/* État 1 : Point de sort disponible maintenant -> Surbrillance Hextech Or + Cyan vive sur CE sort uniquement */
+.sh-slot.is-upgrade-now .sh-glow-frame {
+  display: block;
+  animation: hudSpellRingPulse 1.15s ease-in-out infinite;
+}
+.sh-slot.is-upgrade-now .sh-chevron {
+  display: grid;
+  animation: crownBounce 1.05s ease-in-out infinite;
+}
+
+/* État 2 : Aperçu discret si l'utilisateur a choisi "Toujours visible" entre deux niveaux */
+.sh-slot.is-upgrade-next .sh-glow-frame {
+  display: block;
+  border-width: 1.5px;
+  border-color: rgba(212, 174, 82, 0.75);
+  box-shadow: 0 0 8px rgba(212, 174, 82, 0.35);
+}
+.sh-slot.is-upgrade-next .sh-glow-frame::before,
+.sh-slot.is-upgrade-next .sh-glow-frame::after {
+  display: none;
+}
+
+@keyframes hudSpellRingPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 10px rgba(245, 208, 105, 0.85),
+      0 0 18px rgba(10, 200, 185, 0.45),
+      inset 0 0 8px rgba(255, 236, 170, 0.42);
+  }
+  50% {
+    box-shadow:
+      0 0 18px rgba(255, 235, 160, 1),
+      0 0 28px rgba(94, 234, 212, 0.85),
+      inset 0 0 12px rgba(94, 234, 212, 0.55);
+  }
+}
+
+@keyframes crownBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* ---------- Finitions légères (styles statiques + transitions courtes, rien d'infini ni de flou) ---------- */
+.ov-content::-webkit-scrollbar { width: 8px; }
+.ov-content::-webkit-scrollbar-track { background: rgba(1, 10, 19, 0.4); }
+.ov-content::-webkit-scrollbar-thumb { background: #6b5226; border: 2px solid transparent; background-clip: padding-box; }
+.ov-content::-webkit-scrollbar-thumb:hover { background: #c8aa6e; background-clip: padding-box; }
+.ov-nav button, .ov-close, .ov-calib-btn, .hpb-btn, .ch-toggle { outline: none; }
+.ov-nav button:focus-visible, .ov-close:focus-visible, .ov-calib-btn:focus-visible, .hpb-btn:focus-visible {
+  outline: 1px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+.ov-nav button.active .tab-svg { color: var(--gold); filter: drop-shadow(0 0 4px rgba(200, 170, 110, 0.5)); }
+.ov-nav button:active, .ov-close:active, .ov-calib-btn:active, .hpb-btn:active { transform: scale(0.96); }
+.ov-close svg { transition: transform 0.15s; }
+.ov-close:hover svg { transform: rotate(90deg); }
+.ov-clock { box-shadow: inset 0 0 8px rgba(10, 200, 185, 0.12); }
+.ov-obj.ready { box-shadow: inset 0 0 8px rgba(10, 200, 185, 0.14); }
+
+/* Logo Hextech : cadre + cristal séparé, que logo.js fait tourner sur lui-même */
+.hx-logo { position: relative; display: block; perspective: 120px; }
+.hx-logo img { display: block; width: 100%; height: 100%; }
+.hx-logo .hx-crystal { position: absolute; left: 35.9%; top: 26.2%; width: 28.1%; height: 47.7%; }

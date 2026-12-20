@@ -1,0 +1,12 @@
+{
+  "name": "hextech-discord",
+  "private": true,
+  "description": "Héberge l'image du statut Discord de Hextech (splash + KDA)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

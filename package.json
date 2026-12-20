@@ -1,0 +1,13 @@
+{
+  "name": "hextech",
+  "productName": "Hextech",
+  "version": "2.0.0",
+  "description": "Hextech — Comptes & Compagnon League of Legends",
+  "author": "Jiromk",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "cd src-tauri && cargo run",
+    "build": "node build.js"
+  }
+}

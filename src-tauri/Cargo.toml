@@ -1,0 +1,51 @@
+[package]
+name = "hextech"
+version = "2.0.0"
+description = "Hextech — Comptes & Compagnon League of Legends"
+edition = "2021"
+
+[lib]
+name = "hextech_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-ico"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+webview2-com = "0.39"
+windows-core = "0.62"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "process", "io-util", "fs", "net"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls", "gzip"] }
+tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "native-tls"] }
+native-tls = "0.2"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+base64 = "0.22"
+sha2 = "0.10"
+regex = "1"
+urlencoding = "2"
+rand = "0.8"
+winreg = "0.52"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+ab_glyph = "0.2"
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_Threading",
+  "Win32_System_ProcessStatus",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Time",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.communitydragon.org">
+  <title>Hextech</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fond atmosphérique style Client League of Legends -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="orb orb-gold"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Barre supérieure style Client LoL avec rail doré et pointeur de navigation -->
+  <header class="titlebar">
+    <div class="tb-brand-wrap">
+      <span class="brand-icon hx-logo"><img src="assets/logo-frame.png" alt="Hextech"><img class="hx-crystal" src="assets/logo-crystal.svg" alt=""></span>
+      <span class="brand-name">Hextech</span>
+    </div>
+
+    <nav class="top-nav">
+      <button data-tab="accounts" class="active">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.4" r="2.4"/><path d="M1.8 13.5C2.2 11.1 3.8 9.7 6 9.7S9.8 11.1 10.2 13.5"/><path d="M10.4 3.2A2.3 2.3 0 0 1 10.4 7.6M11.8 9.9C13.1 10.4 13.9 11.6 14.2 13.5"/></svg>
+        <span>Comptes</span>
+        <small id="pillAccCount" class="tab-counter" hidden>0</small>
+      </button>
+      <button data-tab="stats">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.6L13.6 3.8V8C13.6 11 11.3 13.3 8 14.4C4.7 13.3 2.4 11 2.4 8V3.8L8 1.6Z"/><circle cx="8" cy="6.6" r="1.7"/><path d="M5.3 11C5.9 9.8 6.8 9.2 8 9.2S10.1 9.8 10.7 11"/></svg>
+        <span>Profil</span>
+      </button>
+      <button data-tab="select">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2.5L10.6 10.6M2.5 2.5H5.2M2.5 2.5V5.2M13.5 2.5L5.4 10.6M13.5 2.5H10.8M13.5 2.5V5.2M9.4 12.2L11.8 9.8M6.6 12.2L4.2 9.8M11.2 12.8L13.2 14.4M4.8 12.8L2.8 14.4"/></svg>
+        <span>Champ select</span>
+        <small id="pillSelect" class="nav-live-pill" hidden>DRAFT</small>
+      </button>
+      <button data-tab="builds">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><polygon points="8,1.5 10.2,5.8 14.5,8 10.2,10.2 8,14.5 5.8,10.2 1.5,8 5.8,5.8" fill="currentColor" fill-opacity="0.18"/></svg>
+        <span>Builds</span>
+      </button>
+      <button data-tab="live">
+        <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.7"/><path d="M8 8L12.3 3.7"/></svg>
+        <span>En partie</span>
+        <small id="pillLive" class="nav-live-pill cyan" hidden>LIVE</small>
+      </button>
+    </nav>
+
+    <div class="tb-right">
+      <div class="win-controls">
+        <button id="btnWinMin" type="button" class="win-btn" aria-label="Réduire" title="Réduire">
+          <svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5H10" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button id="btnWinMax" type="button" class="win-btn" aria-label="Agrandir" title="Agrandir / Restaurer">
+          <svg id="icoWinMax" viewBox="0 0 12 12" fill="none"><rect x="2.2" y="2.2" width="7.6" height="7.6" stroke="currentColor" stroke-width="1.25"/></svg>
+        </button>
+        <button id="btnWinClose" type="button" class="win-btn close" aria-label="Fermer" title="Fermer">
+          <svg viewBox="0 0 12 12" fill="none"><path d="M2.4 2.4L9.6 9.6M9.6 2.4L2.4 9.6" stroke="currentColor" stroke-width="1.35"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="appShell" class="shell">
+    <!-- Poignée Hextech de repli / ouverture de la barre latérale -->
+    <button id="btnToggleSidebar" type="button" class="sidebar-toggle-rail" aria-label="Replier ou ouvrir la barre latérale" title="Replier / ouvrir le panneau latéral (Ctrl+B)">
+      <svg viewBox="0 0 12 16" fill="none"><path d="M8 2.5L3 8L8 13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <!-- Petit bouton Paramètres visible en bas à gauche même quand la barre latérale est repliée -->
+    <button id="btnCollapsedSettings" type="button" class="sidebar-collapsed-gear" aria-label="Paramètres" title="Paramètres">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M12.6 3.4L11.4 4.6M4.6 11.4L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+
+    <!-- Barre latérale (commune à tous les onglets) -->
+    <aside class="sidebar">
+      <div id="sideCompanion" class="side-pane">
+        <div class="side-block">
+          <div class="side-title"><svg class="side-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M3.8 3.8A6 6 0 0 0 3.8 12.2M12.2 3.8A6 6 0 0 1 12.2 12.2"/></svg>Session active</div>
+          <div id="me" class="me-card"></div>
+        </div>
+
+        <div class="side-block side-grow">
+          <div class="side-title-row">
+            <span class="side-title"><svg class="side-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.4" r="2.4"/><path d="M1.8 13.5C2.2 11.1 3.8 9.7 6 9.7S9.8 11.1 10.2 13.5"/><path d="M10.4 3.2A2.3 2.3 0 0 1 10.4 7.6M11.8 9.9C13.1 10.4 13.9 11.6 14.2 13.5"/></svg>Mes comptes</span>
+            <button id="btnJumpAccounts" type="button" class="text-button">Gérer ›</button>
+          </div>
+          <div id="sideQuickAccounts" class="quick-acc-list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btnSideSettings" type="button" class="side-gear-btn" aria-label="Paramètres" title="Paramètres (Raccourcis &amp; Overlays)">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M12.6 3.4L11.4 4.6M4.6 11.4L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Paramètres</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main id="mainScroll" class="main">
+      <!-- ONGLET 0 : COMPTES (tableau de bord) -->
+      <section id="accounts" class="active">
+        <div class="collection-header">
+          <div>
+            <p id="accModeEyebrow" class="collection-eyebrow">CLASSÉ SOLO / DUO · LEAGUE OF LEGENDS</p>
+            <h1>COMPTES</h1>
+          </div>
+          <div class="acc-head-actions">
+            <button id="btnRefreshRanks" type="button" class="ladder-update">
+              <span class="ladder-update-icon">
+                <svg viewBox="0 0 18 18" fill="none"><path d="M14.8 9A5.8 5.8 0 1 1 13.1 4.9M14.8 3.2V6.8H11.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span id="refreshRanksLabel">ACTUALISER LES RANGS OP.GG</span>
+            </button>
+            <button id="btnOpenFolder" type="button" class="acc-icon-btn" aria-label="Dossier des comptes" title="Ouvrir le dossier des comptes">
+              <svg viewBox="0 0 18 18" fill="none"><path d="M2.5 4.5H7L8.6 6.3H15.5V14H2.5V4.5Z" stroke="currentColor" stroke-width="1.4"/></svg>
+            </button>
+            <button id="btnAddAccount" type="button" class="btn btn-primary">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Ajouter un compte</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bande de statistiques : chiffres clés + répartition des rangs (clic = filtrer par palier) -->
+        <div class="acc-dash">
+          <div id="accDashTiles" class="acc-dash-tiles"></div>
+          <div class="dash-tile dash-dist">
+            <span class="dash-label">Répartition des rangs</span>
+            <div id="rankDistList" class="dist-strip"></div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <svg class="search-ico" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.5"/><path d="M12 12L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="accSearch" type="search" placeholder="Rechercher un pseudo, #TAG ou description…">
+          </div>
+
+          <div class="select-wrap">
+            <select id="accRegion">
+              <option value="">Toutes régions</option>
+            </select>
+          </div>
+
+          <div class="select-wrap">
+            <select id="accDuo">
+              <option value="">Duo ami : Tous</option>
+              <option value="IRON">Ami Fer</option>
+              <option value="BRONZE">Ami Bronze</option>
+              <option value="SILVER">Ami Argent</option>
+              <option value="GOLD">Ami Or</option>
+              <option value="PLATINUM">Ami Platine</option>
+              <option value="EMERALD">Ami Émeraude</option>
+              <option value="DIAMOND_IV">Ami Diamant IV</option>
+              <option value="DIAMOND_III">Ami Diamant III</option>
+              <option value="DIAMOND_II">Ami Diamant II</option>
+              <option value="DIAMOND_I">Ami Diamant I</option>
+              <option value="MASTER">Ami Maître</option>
+            </select>
+          </div>
+
+          <div class="select-wrap">
+            <select id="accSort">
+              <option value="rank_desc">Trier : Rang (↓)</option>
+              <option value="rank_asc">Trier : Rang (↑)</option>
+              <option value="level_desc">Trier : Niveau (↓)</option>
+              <option value="lp_desc">Trier : LP (↓)</option>
+              <option value="name_asc">Trier : Nom (A → Z)</option>
+              <option value="prev_desc">Trier : Saison passée</option>
+            </select>
+          </div>
+
+          <div class="seg acc-mode-seg" id="accModeToggle" title="Mode de classement affiché">
+            <button type="button" data-mode="lol" class="active">Rangs LoL</button>
+            <button type="button" data-mode="tft">Rangs TFT</button>
+          </div>
+
+          <div class="view-toggle" id="accViewToggle">
+            <button type="button" data-view="grid" class="active" aria-label="Vue cartes" title="Vue cartes">
+              <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="4.5" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="9" width="12" height="4.5" stroke="currentColor" stroke-width="1.4"/></svg>
+            </button>
+            <button type="button" data-view="list" aria-label="Vue liste compacte" title="Vue liste compacte">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 4H13.5M2.5 8H13.5M2.5 12H13.5" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+          </div>
+
+          <div class="summary-count">
+            <button id="btnClearAccFilters" type="button" class="text-button" hidden>Réinitialiser les filtres</button>
+            <span id="accCountLabel">0 compte</span>
+          </div>
+        </div>
+
+        <div id="accountsContainer" class="accounts grid"></div>
+      </section>
+
+      <!-- ONGLET 1 : PROFIL -->
+      <section id="stats">
+        <div class="collection-header compact">
+          <div>
+            <p class="collection-eyebrow">STATISTIQUES &amp; HISTORIQUE LCU</p>
+            <h1>PROFIL D'INVOCATEUR</h1>
+          </div>
+        </div>
+        <div id="statsOffline" class="standby-card"></div>
+        <div id="statsContent" hidden>
+          <div id="profileHero" class="profile-row">
+            <div id="profile" class="card rank-card"></div>
+            <div id="summary" class="summary"></div>
+          </div>
+
+          <div id="lpEvolutionPanel" class="card panel lp-evo-panel" hidden></div>
+
+          <div class="section-bar">
+            <h2><svg class="h-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5H13.5M4.5 11V7.5M8 11V3.5M11.5 11V6"/></svg>Performances par champion</h2>
+            <span class="section-hint">Clique sur un champion pour ouvrir son build OP.GG</span>
+          </div>
+          <div class="table-frame">
+            <table id="champTable"></table>
+          </div>
+
+          <div class="section-bar">
+            <h2><svg class="h-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8A5.4 5.4 0 1 0 4.2 4.2M2.4 2.4V4.6H4.6"/><path d="M8 5V8.2L10.2 9.6"/></svg>Dernières parties</h2>
+            <div class="game-filters">
+              <div class="select-wrap">
+                <select id="gameQueue" title="Filtrer par file"></select>
+              </div>
+              <div id="gameFilter" class="filter-pills">
+                <button data-filter="all" class="active">Toutes</button>
+                <button data-filter="win">Victoires</button>
+                <button data-filter="loss">Défaites</button>
+              </div>
+            </div>
+          </div>
+          <div id="gameList" class="game-list"></div>
+        </div>
+      </section>
+
+      <!-- ONGLET 2 : CHAMP SELECT -->
+      <section id="select">
+        <div class="collection-header compact">
+          <div>
+            <p class="collection-eyebrow">PHASE DE DRAFT &amp; COUNTERS AUTOMATIQUES</p>
+            <h1>CHAMP SELECT</h1>
+          </div>
+          <label class="hex-switch">
+            <input type="checkbox" id="autoImport">
+            <span class="switch-ui"><span class="switch-knob"></span></span>
+            <span class="switch-copy">
+              <b>Import auto au verrouillage</b>
+              <small>Runes &amp; objets dès ton pick validé</small>
+            </span>
+          </label>
+        </div>
+        <div id="selectTeams"></div>
+        <div id="selectCompBar"></div>
+        <div id="selectCounter"></div>
+        <div id="selectBuild"></div>
+      </section>
+
+      <!-- ONGLET 3 : BUILDS -->
+      <section id="builds">
+        <div class="build-search">
+          <div class="search">
+            <svg class="search-ico" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.5"/><path d="M12 12L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="champSearch" type="search" placeholder="Rechercher un champion…">
+            <button id="clearSearch" class="search-clear" type="button" hidden aria-label="Effacer">×</button>
+          </div>
+          <div class="seg" id="posSeg">
+            <button data-pos="" class="active"><span class="role-ico" data-role="auto"></span>Auto</button>
+            <button data-pos="top"><span class="role-ico" data-role="top"></span>Top</button>
+            <button data-pos="jungle"><span class="role-ico" data-role="jungle"></span>Jungle</button>
+            <button data-pos="middle"><span class="role-ico" data-role="middle"></span>Mid</button>
+            <button data-pos="bottom"><span class="role-ico" data-role="bottom"></span>ADC</button>
+            <button data-pos="utility"><span class="role-ico" data-role="utility"></span>Support</button>
+            <button data-pos="aram"><span class="role-ico" data-role="aram"></span>ARAM</button>
+          </div>
+          <button id="toggleGrid" class="drawer-toggle" type="button" title="Ouvrir ou fermer la grille des champions">
+            <span id="champCount">Champions</span>
+            <svg class="drawer-arrow-svg" viewBox="0 0 16 12" fill="none"><path d="M3 8.5L8 3.5L13 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="champDrawerWrap" class="champ-drawer-wrap">
+          <div id="champDrawer" class="champ-drawer">
+            <div id="champGrid" class="champ-grid"></div>
+          </div>
+          <button id="btnChampHandle" type="button" class="champ-drawer-handle" aria-label="Ouvrir ou fermer la barre des champions" title="Ouvrir / fermer la barre des champions">
+            <svg viewBox="0 0 16 12" fill="none"><path d="M3 8.5L8 3.5L13 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="buildView"></div>
+      </section>
+
+      <!-- ONGLET 4 : EN PARTIE & OVERLAY EN JEU -->
+      <section id="live">
+        <div class="collection-header compact live-top-head">
+          <div>
+            <p id="liveEyebrow" class="collection-eyebrow">SCOUTING 10 JOUEURS &amp; OVERLAY EN JEU</p>
+            <h1 id="liveTitle">EN PARTIE</h1>
+          </div>
+          <div class="live-top-right">
+            <div id="liveClockCard" class="clock-card" hidden>
+              <span>TEMPS</span>
+              <strong id="liveClockVal" class="clock">0:00</strong>
+            </div>
+            <button id="btnLiveHudPreview" type="button" class="btn">
+              › Widgets HUD
+            </button>
+            <button id="btnOverlayPreview" type="button" class="btn btn-play">
+              › Aperçu Overlay
+            </button>
+          </div>
+        </div>
+
+        <div id="liveContent"></div>
+      </section>
+
+      <!-- Récapitulatif d'une partie de l'historique (ouvert depuis Profil › Dernières parties) -->
+      <section id="gameRecap">
+        <div class="collection-header compact live-top-head">
+          <div>
+            <p id="recapEyebrow" class="collection-eyebrow">RÉCAPITULATIF DE PARTIE</p>
+            <h1 id="recapTitle">PARTIE</h1>
+          </div>
+          <div class="live-top-right">
+            <button id="btnRecapBack" type="button" class="btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3.5M7.5 3.8L3.3 8L7.5 12.2"/></svg>Retour au profil</button>
+          </div>
+        </div>
+        <div id="recapContent"></div>
+      </section>
+
+      <!-- ONGLET 5 : PARAMÈTRES (RACCOURCIS, WIDGETS OVERLAY & AUTOMATISATIONS) -->
+      <section id="settings">
+        <div class="collection-header compact">
+          <div>
+            <p class="collection-eyebrow">RACCOURCIS CLAVIER, OVERLAYS EN JEU &amp; AUTOMATISATIONS</p>
+            <h1>PARAMÈTRES</h1>
+          </div>
+          <div class="settings-head-actions">
+            <button id="btnSettingsPreviewHud" type="button" class="btn">
+              › Tester &amp; déplacer les Widgets HUD
+            </button>
+            <button id="btnSettingsPreviewPanel" type="button" class="btn btn-play">
+              › Aperçu Panneau 5v5
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Carte 1 : Raccourcis & Disposition clavier -->
+          <div class="card panel settings-card">
+            <div class="st-card-head">
+              <span class="st-card-ico">
+                <svg viewBox="0 0 18 18" fill="none"><rect x="1.6" y="3.8" width="14.8" height="10.4" stroke="currentColor" stroke-width="1.4"/><path d="M4.4 7.2H5.8M8.3 7.2H9.7M12.2 7.2H13.6M5 10.8H13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </span>
+              <div>
+                <h3><span>Raccourcis &amp; Clavier</span></h3>
+                <p class="st-card-sub">Configure la touche d'ouverture en partie et les touches de tes sorts.</p>
+              </div>
+            </div>
+
+            <div class="st-rows">
+              <div class="st-row">
+                <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.5" width="12.4" height="11" rx="1"/><path d="M8 2.5V13.5M4 6H6M4 8.5H6M10 6H12M10 8.5H12"/></svg></span>
+                <div class="st-copy">
+                  <b>Raccourci du panneau Scouting 5v5 &amp; Build</b>
+                  <small>Affiche ou masque instantanément l'analyse des 10 joueurs et ton build OP.GG en jeu.</small>
+                </div>
+                <div class="st-control-inline">
+                  <button id="btnRecordHotkey" type="button" class="hk-recorder" title="Cliquer puis appuyer sur le raccourci souhaité">
+                    <svg class="hk-ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3.5" width="13" height="9" stroke="currentColor" stroke-width="1.3"/><path d="M4 6.5H5.2M7.4 6.5H8.6M10.8 6.5H12M4.5 9.6H11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                    <kbd id="ovHotkeyLabel">Alt + X</kbd>
+                  </button>
+                  <button id="btnResetHotkey" type="button" class="btn btn-sm" title="Rétablir Alt + X"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8A5.2 5.2 0 1 0 4.3 4.3M2.6 2.4V4.8H5"/></svg>Par défaut</button>
+                </div>
+              </div>
+
+              <div class="st-row">
+                <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="4.2" r="2"/><circle cx="8" cy="11.8" r="2"/><path d="M12.5 6.5L14 8L12.5 9.5M3.5 6.5L2 8L3.5 9.5"/></svg></span>
+                <div class="st-copy">
+                  <b>Raccourci pour replier la barre des têtes</b>
+                  <small>Replie ou déplie en jeu la colonne des champions alliés &amp; adverses.</small>
+                </div>
+                <div class="st-control-inline">
+                  <button id="btnRecordHeadsHotkey" type="button" class="hk-recorder" title="Cliquer puis appuyer sur le raccourci souhaité">
+                    <svg class="hk-ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3.5" width="13" height="9" stroke="currentColor" stroke-width="1.3"/><path d="M4 6.5H5.2M7.4 6.5H8.6M10.8 6.5H12M4.5 9.6H11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                    <kbd id="ovHeadsHotkeyLabel">Alt + V</kbd>
+                  </button>
+                  <button id="btnResetHeadsHotkey" type="button" class="btn btn-sm" title="Rétablir Alt + V"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8A5.2 5.2 0 1 0 4.3 4.3M2.6 2.4V4.8H5"/></svg>Par défaut</button>
+                </div>
+              </div>
+
+              <div class="st-row">
+                <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M4 6.5H5.2M7.4 6.5H8.6M10.8 6.5H12M4.5 9.6H11.5"/></svg></span>
+                <div class="st-copy">
+                  <b>Touches des compétences (Clavier)</b>
+                  <small>Adapte les lettres des sorts dans la surbrillance en jeu et les grilles de niveaux 1–15.</small>
+                </div>
+                <div id="segKeyLayout" class="seg st-seg">
+                  <button type="button" data-layout="azerty" class="active">AZERTY · A Z E R</button>
+                  <button type="button" data-layout="qwerty">QWERTY · Q W E R</button>
+                </div>
+              </div>
+
+              <div class="st-row">
+                <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8A6.2 6.2 0 1 0 8 14.2C9 14.2 9.4 13.5 9 12.7C8.6 11.9 9.1 11 10 11H11.6A2.6 2.6 0 0 0 14.2 8.4C14.2 4.8 11.4 1.8 8 1.8Z"/><circle cx="5" cy="7" r=".9"/><circle cx="7.6" cy="4.6" r=".9"/><circle cx="10.8" cy="6" r=".9"/></svg></span>
+                <div class="st-copy">
+                  <b>Thème de couleur</b>
+                  <small>Change la couleur d'accent de Hextech et de l'overlay en jeu.</small>
+                </div>
+                <div id="themePicker" class="theme-picker"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carte 2 : Automatisation Champ Select -->
+          <div class="card panel settings-card">
+            <div class="st-card-head">
+              <span class="st-card-ico">
+                <svg viewBox="0 0 18 18" fill="none"><polygon points="9,1.6 15.8,5.5 15.8,12.5 9,16.4 2.2,12.5 2.2,5.5" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 9.1L8.2 11.1L12.1 6.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <h3><span>Automatisation Champ Select</span></h3>
+                <p class="st-card-sub">Gagne du temps dès l'entrée dans le salon de sélection.</p>
+              </div>
+            </div>
+
+            <div class="st-rows">
+              <div class="st-row">
+                <label class="hex-switch st-switch-full">
+                  <input id="setChampSelectPop" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="10" rx="1"/><path d="M1.8 5.8H14.2M8 11.2V7.6M6.4 9.2L8 7.6L9.6 9.2"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Ouvrir Hextech au premier plan en Champ Select</b>
+                    <small>Affiche automatiquement la fenêtre sur l'onglet Champ Select dès que la draft commence.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <label class="hex-switch st-switch-full">
+                  <input id="setAutoImport" type="checkbox">
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2V10M4.8 6.9L8 10L11.2 6.9M2.5 11.5V13.5H13.5V11.5"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Import automatique au verrouillage</b>
+                    <small>Importe la page de runes et les objets OP.GG dans le client dès que ton champion est validé.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-row">
+                <label class="hex-switch st-switch-full">
+                  <input id="setAutoAccept" type="checkbox">
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.3 8.2L7.2 10L10.8 6.2"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Acceptation automatique de la partie</b>
+                    <small>Accepte la file à ta place dès qu'une partie est trouvée, même si Hextech est réduit.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-row st-row-stack">
+                <label class="hex-switch st-switch-full">
+                  <input id="setAutoBan" type="checkbox">
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M3.8 3.8L12.2 12.2"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Auto-ban</b>
+                    <small>Bannit le premier champion disponible de ta liste dès que c'est ton tour (jamais celui qu'un allié a choisi ou survole). Si aucun n'est disponible, bannit un champion au hasard parmi ceux absents de la draft. Utilise la liste du rôle attribué si elle est remplie, sinon la liste par défaut.</small>
+                  </span>
+                </label>
+                <div id="segBanRole" class="seg st-seg cs-roles" data-kind="ban">
+                  <button type="button" data-role="" class="active">Par défaut</button>
+                  <button type="button" data-role="top">Top</button>
+                  <button type="button" data-role="jungle">Jungle</button>
+                  <button type="button" data-role="middle">Mid</button>
+                  <button type="button" data-role="bottom">ADC</button>
+                  <button type="button" data-role="utility">Support</button>
+                </div>
+                <div id="banSlots" class="cs-slots" data-kind="ban"></div>
+              </div>
+
+              <div class="st-row st-row-stack">
+                <label class="hex-switch st-switch-full">
+                  <input id="setAutoPick" type="checkbox">
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5A2.5 2.5 0 0 1 10.5 5V7M8 9.6V11"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Auto-pick</b>
+                    <small>Survole ton premier choix dès le début de la draft pour que tes alliés ne le bannissent pas, puis le verrouille quand c'est ton tour ; s'il est banni ou pris, passe au suivant. Utilise la liste du rôle attribué si elle est remplie, sinon la liste par défaut.</small>
+                  </span>
+                </label>
+                <div id="segPickRole" class="seg st-seg cs-roles" data-kind="pick">
+                  <button type="button" data-role="" class="active">Par défaut</button>
+                  <button type="button" data-role="top">Top</button>
+                  <button type="button" data-role="jungle">Jungle</button>
+                  <button type="button" data-role="middle">Mid</button>
+                  <button type="button" data-role="bottom">ADC</button>
+                  <button type="button" data-role="utility">Support</button>
+                </div>
+                <div id="pickSlots" class="cs-slots" data-kind="pick"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carte 3 (pleine largeur) : Modules d'Overlay & Widgets HUD permanents en jeu -->
+          <div class="card panel settings-card full-span">
+            <div class="st-card-head">
+              <span class="st-card-ico cyan">
+                <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2.8" width="14" height="12.4" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.4H16M6 15.2V6.4" stroke="currentColor" stroke-width="1.3"/></svg>
+              </span>
+              <div>
+                <h3><span>Overlays &amp; Widgets HUD en jeu</span></h3>
+                <p class="st-card-sub">Active chaque module indépendamment. Les widgets permanents sont 100 % traversants hors de leur cadre et déplaçables à la souris.</p>
+              </div>
+            </div>
+
+            <div class="st-notice">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.4 16.4 15H1.6L9 2.4Z"/><path d="M9 7.2v3.6M9 12.9v.1"/></svg>
+              <p><b>League of Legends doit être en mode « Sans bordure ».</b> En plein écran, le jeu recouvre l'overlay et rien ne s'affiche. À régler en jeu : Options › Vidéo.</p>
+            </div>
+
+            <div class="st-modules-grid">
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="ovEnabledToggle" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.5" width="12.4" height="11" rx="1"/><path d="M8 2.5V13.5M4 6H6M4 8.5H6M10 6H12M10 8.5H12"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Panneau Scouting 10 joueurs &amp; Build</b>
+                    <small>S'affiche uniquement quand tu appuies sur ton raccourci clavier en partie (rangs, winrates, badges OTP/séries et build OP.GG complet).</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="ovChampHeadsToggle" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.2" cy="5.2" r="2.3"/><circle cx="10.8" cy="10.8" r="2.3"/><path d="M5.2 9.5V13.5M10.8 2.5V6.5"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Têtes des champions alliés &amp; adverses <span class="st-badge-perm">PERMANENT</span></b>
+                    <small>Deux colonnes (alliés à gauche, ennemis à droite) visibles toute la partie (déplaçables). Passe la souris sur une tête : rang, winrate et nombre de parties de la saison, stats sur ce champion, badges OTP/séries et champions les plus joués.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="ovSkillHighlightToggle" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 11V5.2M5.6 7.6L8 5.2L10.4 7.6"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Surbrillance d'augmentation des sorts <span class="st-badge-perm gold">HUD SORTS</span></b>
+                    <small>Encadre directement le sort à monter sur le vrai HUD de League of Legends (sans barre supplémentaire, 100 % traversant à la souris) selon ton échelle d'interface.</small>
+                  </span>
+                </label>
+
+                <div class="st-sub-row">
+                  <span>Affichage sur le sort :</span>
+                  <div id="segSkillMode" class="seg st-seg">
+                    <button type="button" data-skmode="onLevelUp" class="active">Au gain de niveau</button>
+                    <button type="button" data-skmode="always">Toujours visible</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="st-module st-pos-module">
+                <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8V14.2M1.8 8H14.2M6.2 3.6L8 1.8L9.8 3.6M6.2 12.4L8 14.2L9.8 12.4M3.6 6.2L1.8 8L3.6 9.8M12.4 6.2L14.2 8L12.4 9.8"/></svg></span>
+                <div class="st-copy">
+                  <b>Calibrage &amp; position des widgets HUD</b>
+                  <small>Automatique : le cadre des sorts suit la taille d'interface de ton HUD LoL (<b id="hudScaleInfo">—</b>), relue à chaque début de partie. Le bouton ne sert que si tu as déplacé les widgets à la main.</small>
+                </div>
+                <div class="st-pos-actions">
+                  <button id="btnResetWidgetPos" type="button" class="btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8V5M8 11V14.2M1.8 8H5M11 8H14.2"/><circle cx="8" cy="8" r="3.2"/></svg>Réinitialiser les positions</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carte 4 (pleine largeur) : Système Windows, Barre système (Tray) & Démarrage PC -->
+          <div class="card panel settings-card full-span">
+            <div class="st-card-head">
+              <span class="st-card-ico">
+                <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2.5" width="6" height="6" stroke="currentColor" stroke-width="1.4"/><rect x="10" y="2.5" width="6" height="6" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="10.5" width="6" height="5" stroke="currentColor" stroke-width="1.4"/><rect x="10" y="10.5" width="6" height="5" stroke="currentColor" stroke-width="1.4"/></svg>
+              </span>
+              <div>
+                <h3><span>Système Windows &amp; Démarrage automatique</span></h3>
+                <p class="st-card-sub">Garde Hextech prêt en veille ultra-légère près de l'horloge Windows dès l'allumage du PC.</p>
+              </div>
+            </div>
+
+            <div class="st-modules-grid">
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="setLaunchStartup" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8V7.6M4.6 3.9A5.4 5.4 0 1 0 11.4 3.9"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Ouvrir Hextech automatiquement à l'allumage du PC <span class="st-badge-perm">WINDOWS</span></b>
+                    <small>Lance Hextech dès l'ouverture de ta session Windows pour ne jamais oublier de l'allumer avant une game.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="setStartMinimized" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.5" width="12.4" height="11" rx="1"/><path d="M4.5 10.8H8"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Démarrer discrètement dans la barre système</b>
+                    <small>À l'allumage du PC, Hextech reste logé près de l'horloge sans ouvrir de fenêtre tant qu'un Champ Select ne démarre pas.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="setDiscordRpc" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.2C4.4 3.3 5.8 3 5.8 3L6.3 4H9.7L10.2 3C10.2 3 11.6 3.3 13 4.2C14.3 6.4 14.6 8.8 14.3 11.2C13.2 12.1 11.6 12.6 11.6 12.6L10.9 11.3M5.1 11.3L4.4 12.6C4.4 12.6 2.8 12.1 1.7 11.2C1.4 8.8 1.7 6.4 3 4.2Z"/><circle cx="6" cy="8.2" r=".9"/><circle cx="10" cy="8.2" r=".9"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Statut Discord</b>
+                    <small>Affiche sur ton profil Discord ton champion et ta partie en direct. Choisis ci-dessous ce que les autres peuvent voir.</small>
+                  </span>
+                </label>
+
+                <div class="st-sub-row">
+                  <span>Visible sur ton profil :</span>
+                  <div id="segDiscordShow" class="seg st-seg">
+                    <button type="button" data-dshow="kda" data-tip-title="KDA" data-tip-desc="Kills / morts / assistances, sur l'image et dans le texte">KDA</button>
+                    <button type="button" data-dshow="cs" data-tip-title="CS" data-tip-desc="Sbires tués, sur l'image, et CS par minute dans le texte">CS</button>
+                    <button type="button" data-dshow="kp" data-tip-title="KP" data-tip-desc="Participation aux kills de ton équipe">KP</button>
+                    <button type="button" data-dshow="rank" data-tip-title="Rang" data-tip-desc="Ton rang et tes LP">Rang</button>
+                    <button type="button" data-dshow="links" data-tip-title="Liens OP.GG" data-tip-desc="Boutons vers ton profil et ta partie sur OP.GG (révèlent ton Riot ID)">Liens OP.GG</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="st-module">
+                <label class="hex-switch st-switch-full">
+                  <input id="setCloseToTray" type="checkbox" checked>
+                  <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10V13.5H14V10M5.3 3.5L10.7 8.9M10.7 3.5L5.3 8.9"/></svg></span>
+                  <span class="switch-ui"><span class="switch-knob"></span></span>
+                  <span class="switch-copy">
+                    <b>Réduire dans la barre système à la fermeture (✕)</b>
+                    <small>Fermer la fenêtre garde Hextech actif en arrière-plan (0 % CPU hors partie) avec son icône près de l'horloge Windows.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div class="st-module st-pos-module">
+                <span class="st-opt-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H2.5V13.5H6M10 5L13 8L10 11M13 8H6"/></svg></span>
+                <div class="st-copy">
+                  <b>Arrêt complet du logiciel</b>
+                  <small>Tu peux aussi quitter Hextech à tout moment via un clic droit sur son icône dans la barre système Windows.</small>
+                </div>
+                <div class="st-pos-actions">
+                  <button id="btnFullQuitApp" type="button" class="btn btn-danger"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8V7.6M4.6 3.9A5.4 5.4 0 1 0 11.4 3.9"/></svg>Quitter complètement Hextech</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Menu contextuel style Client LoL (clic droit ou bouton ⋯ sur un compte) -->
+  <div id="accMenu" class="client-menu" hidden>
+    <button type="button" data-mact="lpCurve">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><path d="M2 12.5L6 8.2L9.2 10.4L14 4.2M11 4.2H14V7.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Suivi de session &amp; Courbe LP</span>
+    </button>
+    <button type="button" data-mact="opgg">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><path d="M6 3H3V13H13V10M9.5 3H13V6.5M13 3L7.2 8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Profil OP.GG</span>
+    </button>
+    <button type="button" data-mact="refresh">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><path d="M13.2 8A5.2 5.2 0 1 1 11.7 4.3M13.2 2.6V5.4H10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Actualiser le rang</span>
+    </button>
+    <button type="button" data-mact="copyRiot">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="7.5" height="7.5" stroke="currentColor" stroke-width="1.3"/><path d="M3 10.5V3H10.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      <span>Copier le Riot ID</span>
+    </button>
+    <button type="button" data-mact="copyId">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.5" r="2.4" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 13C3.8 10.6 5.6 9.2 8 9.2C10.4 9.2 12.2 10.6 12.5 13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span>Copier l'identifiant (masqué)</span>
+    </button>
+    <button type="button" data-mact="copyPw">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><circle cx="5.5" cy="8.5" r="2.7" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 8.5H13.5M11.5 8.5V10.8M13.2 8.5V10.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span>Copier le mot de passe</span>
+    </button>
+    <button type="button" data-mact="edit">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><path d="M11.2 2.5L13.5 4.8L5.3 13H3V10.7L11.2 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <span>Modifier</span>
+    </button>
+    <button type="button" data-mact="delete" class="danger">
+      <svg class="m-ico" viewBox="0 0 16 16" fill="none"><path d="M3.5 4.5H12.5M6.2 4.5V3H9.8V4.5M4.8 4.5L5.3 13H10.7L11.2 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Supprimer</span>
+    </button>
+  </div>
+
+  <!-- Fenêtre modale d'ajout / édition de compte -->
+  <div id="accModalOverlay" class="overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="accModalTitle">AJOUTER UN COMPTE</h2>
+      </div>
+      <div id="accModalTabs" class="modal-tabs">
+        <button type="button" data-mtab="single" class="active">Compte unique</button>
+        <button type="button" data-mtab="bulk">Ajout groupé</button>
+      </div>
+      <div id="accFormSingle" class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fAccId">Identifiant de connexion Riot * (masqué)</label>
+            <input id="fAccId" type="password" placeholder="Identifiant confidentiel" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="fAccRegion">Région</label>
+            <div class="select-wrap">
+              <select id="fAccRegion">
+                <option value="euw">EUW — Europe Ouest</option>
+                <option value="eune">EUNE — Europe Nord &amp; Est</option>
+                <option value="na">NA — Amérique du Nord</option>
+                <option value="kr">KR — Corée</option>
+                <option value="br">BR — Brésil</option>
+                <option value="tr">TR — Turquie</option>
+                <option value="lan">LAN — Amérique Latine Nord</option>
+                <option value="las">LAS — Amérique Latine Sud</option>
+                <option value="oce">OCE — Océanie</option>
+                <option value="jp">JP — Japon</option>
+                <option value="vn">VN — Vietnam</option>
+                <option value="tw">TW — Taïwan</option>
+                <option value="me">ME — Moyen-Orient</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAccName">Riot ID public (affiché sur la carte &amp; utilisé pour le rang OP.GG)</label>
+          <input id="fAccName" type="text" placeholder="ex. Pseudo#TAG" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="fAccPw">Mot de passe (chiffré dans le Gestionnaire d'identification Windows)</label>
+          <input id="fAccPw" type="password" placeholder="Laisser vide pour conserver le mot de passe actuel" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="fAccDesc">Note / Description</label>
+          <input id="fAccDesc" type="text" placeholder="ex. Main ADC, Duo avec Léo, Compte smurf…">
+        </div>
+      </div>
+
+      <div id="accFormBulk" class="modal-body" hidden>
+        <div class="field">
+          <label for="fBulkRegion">Région par défaut</label>
+          <div class="select-wrap">
+            <select id="fBulkRegion">
+              <option value="euw">EUW — Europe Ouest</option>
+              <option value="eune">EUNE — Europe Nord &amp; Est</option>
+              <option value="na">NA — Amérique du Nord</option>
+              <option value="kr">KR — Corée</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fBulkLines">Un compte par ligne : <code>identifiant--Nom#TAG--motdepasse</code> ou <code>identifiant--motdepasse</code></label>
+          <textarea id="fBulkLines" class="bulk-area" placeholder="monlogin--Pseudo#EUW--MonMotDePasse"></textarea>
+        </div>
+      </div>
+
+      <p id="accModalErr" class="modal-err"></p>
+      <div class="modal-foot">
+        <button id="accModalCancel" type="button" class="btn">Annuler</button>
+        <button id="accModalSave" type="button" class="btn btn-primary"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4L6.4 11.4L12.8 4.8"/></svg>Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale individuelle de Suivi de session & Courbe LP d'un compte -->
+  <div id="lpModalOverlay" class="overlay" hidden>
+    <div class="modal lp-modal">
+      <div class="modal-head lp-modal-head">
+        <div>
+          <p id="lpModalRegion" class="collection-eyebrow" style="margin:0 0 2px">SUIVI INDIVIDUEL</p>
+          <h2 id="lpModalTitle">SUIVI LP</h2>
+        </div>
+        <button id="lpModalClose" type="button" class="btn btn-sm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8"/></svg>Fermer</button>
+      </div>
+      <div id="lpModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre de confirmation (fermeture client ouvert ou suppression) -->
+  <div id="confirmOverlay" class="overlay" hidden>
+    <div class="modal compact">
+      <div class="modal-head"><h2 id="confirmTitle">CONFIRMATION</h2></div>
+      <div class="modal-body"><p id="confirmMsg" class="confirm-text"></p></div>
+      <div class="modal-foot">
+        <button id="confirmCancel" type="button" class="btn">Annuler</button>
+        <button id="confirmOk" type="button" class="btn btn-primary">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran de vérification de connexion en 4 étapes -->
+  <div id="loginOverlay" class="login-overlay" hidden>
+    <div class="login-stage">
+      <div class="login-identity">
+        <div id="loginCrestWrap" class="login-orbit"></div>
+        <h2 id="loginTitle" class="login-title">CONNEXION EN COURS…</h2>
+        <p id="loginAccountName" class="login-account"></p>
+      </div>
+      <ol id="loginSteps" class="login-steps">
+        <li data-step="openClient"><span class="step-node"></span><span>Ouverture du Riot Client</span></li>
+        <li data-step="signOut"><span class="step-node"></span><span>Déconnexion du compte actuel</span></li>
+        <li data-step="signIn"><span class="step-node"></span><span>Connexion au Riot Client</span></li>
+        <li data-step="launchGame"><span class="step-node"></span><span>Lancement du jeu</span></li>
+      </ol>
+      <p id="loginStatusMsg" class="login-message"></p>
+      <div class="login-actions">
+        <button id="btnLoginRetype" type="button" class="btn btn-play" hidden>› Réessayer</button>
+        <button id="btnLoginClose" type="button" class="btn btn-primary">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Infobulle flottante Client LoL & notifications Toast -->
+  <div id="hexTooltip" class="hex-tooltip" aria-hidden="true"></div>
+  <div id="toastHost" class="toast-host"></div>
+
+  <!-- Sélecteur de champion (emplacements auto-ban / auto-pick) -->
+  <div id="csPicker" class="cs-picker" hidden>
+    <div class="search">
+      <svg class="search-ico" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.5"/><path d="M12 12L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="csPickerSearch" type="search" placeholder="Rechercher un champion…">
+    </div>
+    <div id="csPickerRoles" class="cs-picker-roles"></div>
+    <div id="csPickerGrid" class="cs-picker-grid"></div>
+  </div>
+
+  <script src="theme.js"></script>
+  <script src="logo.js" defer></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

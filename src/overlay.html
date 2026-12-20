@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.communitydragon.org">
+  <title>Hextech — Overlay</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div id="overlayPanel" class="ov-shell" hidden>
+    <!-- Barre supérieure Hextech style Client LoL (zéro blabla) -->
+    <header class="ov-topbar">
+      <div class="ov-brand">
+        <span class="ov-logo hx-logo"><img src="assets/logo-frame.png" alt="Hextech"><img class="hx-crystal" src="assets/logo-crystal.svg" alt=""></span>
+        <span class="ov-title">HEXTECH</span>
+        <span id="ovClock" class="ov-clock">0:00</span>
+      </div>
+
+      <nav class="ov-nav" id="ovTabs">
+        <button type="button" data-otab="scouting" class="active">
+          <svg class="tab-svg" viewBox="0 0 16 16" fill="none"><path d="M2.5 2.5L13.5 13.5M11 2.5H13.5V5M13.5 2.5L2.5 13.5M5 2.5H2.5V5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>PARTIE</span>
+        </button>
+        <button type="button" data-otab="build">
+          <svg class="tab-svg" viewBox="0 0 16 16" fill="none"><polygon points="8,1.5 10.2,5.8 14.5,8 10.2,10.2 8,14.5 5.8,10.2 1.5,8 5.8,5.8" stroke="currentColor" stroke-width="1.35" fill="currentColor" fill-opacity="0.22"/></svg>
+          <span>BUILD</span>
+        </button>
+      </nav>
+
+      <div class="ov-right">
+        <div id="ovDragon" class="ov-obj drake">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L16 6.5L21 5.5L18.5 11L21 15.5L15.5 16L12 22L8.5 16L3 15.5L5.5 11L3 5.5L8 6.5L12 2Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="11.5" r="2.2" fill="currentColor"/></svg>
+          <b id="ovDragonVal">Prêt</b>
+        </div>
+        <div id="ovBaron" class="ov-obj baron">
+          <svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 19,7 17,18 12,22 7,18 5,7" stroke="currentColor" stroke-width="1.7"/><circle cx="9.5" cy="10" r="1.3" fill="currentColor"/><circle cx="14.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/></svg>
+          <b id="ovBaronVal">20:00</b>
+        </div>
+        <button id="btnOvCalibrateHud" type="button" class="ov-calib-btn" data-tip="Calibrer la surbrillance des sorts" data-sub="Aligne le cadre lumineux directement par-dessus tes 4 sorts LoL">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="4.8" stroke="currentColor" stroke-width="1.35"/><path d="M8 1.4V3.6M8 12.4V14.6M1.4 8H3.6M12.4 8H14.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>
+          <span>HUD</span>
+        </button>
+        <kbd id="ovKeyCap" class="ov-keycap">Alt + X</kbd>
+        <button id="btnOvClose" type="button" class="ov-close" aria-label="Fermer">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Vue 1 : 5v5 Partie & Stats des 10 joueurs -->
+    <div id="ovTabScouting" class="ov-content">
+      <div class="ov-arena">
+        <section class="ov-team ally">
+          <div class="ov-team-bar">
+            <div class="ov-tb-left">
+              <span class="ov-team-dot"></span>
+              <h2>ALLIÉS</h2>
+              <strong id="ovAllyKills" class="ov-team-kills">0</strong>
+            </div>
+            <div id="ovAllyPills" class="ov-tb-pills"></div>
+          </div>
+          <div id="ovAllies" class="ov-roster"></div>
+        </section>
+
+        <section class="ov-team enemy">
+          <div class="ov-team-bar">
+            <div class="ov-tb-left">
+              <span class="ov-team-dot"></span>
+              <h2>ADVERSAIRES</h2>
+              <strong id="ovEnemyKills" class="ov-team-kills">0</strong>
+            </div>
+            <div id="ovEnemyPills" class="ov-tb-pills"></div>
+          </div>
+          <div id="ovEnemies" class="ov-roster"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Vue 2 : Build OP.GG en jeu -->
+    <div id="ovTabBuild" class="ov-content" hidden>
+      <div id="ovBuildContent" class="ov-build"></div>
+    </div>
+  </div>
+
+  <!-- Bannière flottante du mode Aperçu & Positionnement des Widgets HUD -->
+  <div id="hudPreviewBanner" class="hud-preview-bar" hidden>
+    <img class="hpb-logo" src="assets/icon.png" alt="">
+    <div class="hpb-copy">
+      <b>APERÇU &amp; CALIBRAGE DU HUD EN JEU</b>
+      <span>En partie, seule la bordure lumineuse du sort à monter apparaît (100 % traversante). Glisse le gabarit des 4 sorts si tu veux l'ajuster.</span>
+    </div>
+    <div class="hpb-scale-ctrl" title="Ajuster la taille du cadre de surbrillance sur ton HUD LoL">
+      <span>Taille sorts</span>
+      <button id="btnSkillScaleDown" type="button" class="hpb-btn sm">−</button>
+      <button id="btnSkillScaleUp" type="button" class="hpb-btn sm">+</button>
+    </div>
+    <button id="btnHudResetPos" type="button" class="hpb-btn">Réinitialiser</button>
+    <button id="btnHudClosePreview" type="button" class="hpb-btn primary">Terminer</button>
+  </div>
+
+  <!-- Widget permanent 1 : Têtes des champions alliés & adverses (infos au survol) -->
+  <aside id="champHeadsWidget" class="ch-widget" hidden>
+    <div id="champHeadsDragHandle" class="ch-grip" title="Glisser pour déplacer">
+      <svg viewBox="0 0 14 6" fill="none"><circle cx="3" cy="1.5" r="1.1" fill="currentColor"/><circle cx="7" cy="1.5" r="1.1" fill="currentColor"/><circle cx="11" cy="1.5" r="1.1" fill="currentColor"/><circle cx="3" cy="4.5" r="1.1" fill="currentColor"/><circle cx="7" cy="4.5" r="1.1" fill="currentColor"/><circle cx="11" cy="4.5" r="1.1" fill="currentColor"/></svg>
+      <button id="btnToggleHeads" type="button" class="ch-toggle" title="Replier / déplier">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="ch-cols">
+      <div id="champHeadsAllies" class="ch-list ally"></div>
+      <div id="champHeadsList" class="ch-list enemy"></div>
+    </div>
+  </aside>
+  <div id="champHeadCard" class="ch-card"></div>
+
+  <!-- Widget permanent 2 : Surbrillance directe et transparente par-dessus le sort du vrai HUD LoL -->
+  <div id="skillUpWidget" class="skill-hud-overlay" hidden>
+    <div id="skillUpSlots" class="skill-hud-slots"></div>
+  </div>
+
+  <div id="ovTooltip" class="ov-tooltip" aria-hidden="true"></div>
+  <script src="theme.js"></script>
+  <script src="logo.js" defer></script>
+  <script src="api.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Compilation
+/dist/
+/src-tauri/target/
+/src-tauri/gen/
+
+# Serveur Discord (Cloudflare)
+/discord-worker/node_modules/
+/discord-worker/.wrangler/
+/discord-worker/.dev.vars
+
+# Divers
+*.lnk
+*.log
+.env

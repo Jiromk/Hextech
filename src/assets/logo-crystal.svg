@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="184 134 144 244">
+<defs>
+    <linearGradient id="cL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fffd"/><stop offset="1" stop-color="#3fe0d0"/></linearGradient>
+    <linearGradient id="cR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff3e8"/><stop offset="1" stop-color="#0a8f9c"/></linearGradient>
+    <linearGradient id="cB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0bb4b0"/><stop offset="1" stop-color="#05506a"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <!-- cristal -->
+  <polygon points="256,150 312,256 256,362 200,256" fill="#3fe0d0" filter="url(#glow)" opacity=".85"/>
+  <polygon points="256,150 256,256 200,256" fill="url(#cL)"/>
+  <polygon points="256,150 312,256 256,256" fill="url(#cR)"/>
+  <polygon points="200,256 256,256 256,362" fill="url(#cB)"/>
+  <polygon points="256,256 312,256 256,362" fill="#064a63"/>
+  <polygon points="256,150 312,256 256,362 200,256" fill="none" stroke="#f0e6d2" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="241,190 256,166 256,212" fill="#fff" opacity=".8"/>
+</svg>
