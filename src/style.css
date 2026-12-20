@@ -1415,6 +1415,7 @@ main > section.active {
   background: radial-gradient(ellipse, rgba(200, 170, 110, 0.08), transparent 68%);
 }
 .login-title {
+  justify-content: center;
   margin: 0;
   font: 700 30px var(--serif);
   letter-spacing: 0.05em;

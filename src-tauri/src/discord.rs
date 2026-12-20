@@ -294,9 +294,11 @@ async fn build_activity(clock: &mut Clock, cfg: &Cfg, hide: &[String]) -> Option
         }
         _ => return None,
     }
-    if let Some(u) = me.opgg.as_ref().filter(|_| show("links")) {
+    // Discord n'affiche que deux boutons : le second est toujours le site de Hextech
+    if let Some(u) = me.opgg.as_ref().filter(|_| show("links") && buttons.is_empty()) {
         buttons.push(json!({ "label": "Profil OP.GG", "url": u }));
     }
+    buttons.push(json!({ "label": "Obtenir Hextech", "url": "https://jiromk.github.io/Hextech/" }));
 
     let mut assets = json!({ "large_image": large.0, "large_text": large.1 });
     if let Some((text, crest)) = me.rank.as_ref().filter(|_| show("rank")) {
@@ -310,9 +312,7 @@ async fn build_activity(clock: &mut Clock, cfg: &Cfg, hide: &[String]) -> Option
     if let Some(s) = start {
         act["timestamps"] = json!({ "start": s });
     }
-    if !buttons.is_empty() {
-        act["buttons"] = json!(buttons);
-    }
+    act["buttons"] = json!(buttons);
     Some(act)
 }
 
