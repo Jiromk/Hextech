@@ -827,7 +827,23 @@
       <p id="loginStatusMsg" class="login-message"></p>
       <div class="login-actions">
         <button id="btnLoginRetype" type="button" class="btn btn-play" hidden>› Réessayer</button>
+        <button id="btnLoginLog" type="button" class="btn" hidden>Voir le journal</button>
         <button id="btnLoginClose" type="button" class="btn btn-primary">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Journal de la dernière tentative de connexion -->
+  <div id="loginLogOverlay" class="overlay" hidden>
+    <div class="modal login-log">
+      <div class="modal-head"><h2>JOURNAL DE CONNEXION</h2></div>
+      <div class="modal-body">
+        <p class="login-log-hint">Ce que Hextech a fait, étape par étape. Aucun identifiant ni mot de passe n'y figure.</p>
+        <pre id="loginLogText" class="login-log-text"></pre>
+      </div>
+      <div class="modal-foot">
+        <button id="btnLoginLogCopy" type="button" class="btn">Copier</button>
+        <button id="btnLoginLogClose" type="button" class="btn btn-primary">Fermer</button>
       </div>
     </div>
   </div>

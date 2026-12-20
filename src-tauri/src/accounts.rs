@@ -677,13 +677,25 @@ async fn riot_api_request(method: &str, path: &str, body: Option<Value>) -> Opti
     Some(RiotRes { status, body })
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Clone, Copy)]
 enum SessionKind {
     Unavailable,
     SignedIn,
     SignedOut,
     Interaction,
     Starting,
+}
+
+impl SessionKind {
+    fn label(self) -> &'static str {
+        match self {
+            SessionKind::Unavailable => "Riot Client ne répond pas encore",
+            SessionKind::SignedIn => "un compte est connecté",
+            SessionKind::SignedOut => "aucun compte connecté",
+            SessionKind::Interaction => "Riot Client attend une action (validation, conditions, 2FA)",
+            SessionKind::Starting => "Riot Client démarre",
+        }
+    }
 }
 
 struct SessionState {
@@ -921,6 +933,46 @@ async fn read_connected_summoner() -> Option<String> {
 
 static LOGIN_TOKEN: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
 
+/// Journal de la dernière tentative de connexion, montré quand elle échoue.
+/// Jamais d'identifiant de connexion ni de mot de passe : seulement le Riot ID public.
+static LOGIN_LOG: Mutex<Option<(Instant, Vec<String>)>> = Mutex::new(None);
+
+fn log_start() {
+    *LOGIN_LOG.lock().unwrap() = Some((Instant::now(), Vec::new()));
+}
+
+fn log(msg: impl AsRef<str>) {
+    if let Some((start, lines)) = LOGIN_LOG.lock().unwrap().as_mut() {
+        lines.push(format!("{:>5.1} s  {}", start.elapsed().as_secs_f32(), msg.as_ref()));
+    }
+}
+
+/// Note l'état de la session Riot quand il change.
+fn log_session(seen: &mut Option<SessionKind>, kind: SessionKind) {
+    if *seen != Some(kind) {
+        *seen = Some(kind);
+        log(format!("Session Riot : {}", kind.label()));
+    }
+}
+
+fn riot_procs() -> String {
+    let mut v: Vec<String> = list_processes().into_iter().filter(|p| p.contains("riot") || p.contains("league")).collect();
+    v.sort();
+    if v.is_empty() { "aucun".into() } else { v.join(", ") }
+}
+
+fn helper_code_label(code: &str) -> String {
+    let text = match code {
+        "window_not_ready" => "fenêtre Riot Client introuvable",
+        "form_not_ready" => "fenêtre trouvée, mais les champs de connexion ne sont pas affichés",
+        "pattern_unavailable" => "champs trouvés, mais Windows UI Automation ne peut pas y écrire",
+        "submit_not_found" => "champs remplis, mais bouton de validation introuvable",
+        "no_password" => "aucun mot de passe enregistré dans le Gestionnaire d'identification",
+        _ => "réponse inattendue du helper",
+    };
+    format!("{text} ({code})")
+}
+
 fn cancelled(token: Option<&AtomicBool>) -> bool {
     token.is_some_and(|t| t.load(Ordering::SeqCst))
 }
@@ -964,6 +1016,9 @@ async fn submit_credentials_uia(services: &Path, riot_dir: &str, region: Option<
     let t = cred_targets(region, account_id);
     let mut last_code = String::from("window_not_ready");
     let mut spawned_wake = false;
+    let started = Instant::now();
+    let mut logged: Option<String> = None;
+    let mut attempts = 0;
 
     for attempt in 0..36 {
         if cancelled(token) {
@@ -978,12 +1033,18 @@ async fn submit_credentials_uia(services: &Path, riot_dir: &str, region: Option<
         })))
         .await?;
 
+        attempts = attempt + 1;
         if truthy(res.get("ok")) {
+            log(format!("Saisie des identifiants, essai {attempts} : formulaire rempli et validé"));
             keep_app_on_top();
             return Ok(json!({ "ok": true }));
         }
 
         last_code = if truthy(res.get("code")) { js_string(res.get("code")) } else { "unknown".into() };
+        if logged.as_deref() != Some(last_code.as_str()) {
+            logged = Some(last_code.clone());
+            log(format!("Saisie des identifiants, essai {attempts} : {}", helper_code_label(&last_code)));
+        }
         if matches!(last_code.as_str(), "no_password" | "pattern_unavailable" | "submit_not_found") {
             break;
         }
@@ -991,6 +1052,7 @@ async fn submit_credentials_uia(services: &Path, riot_dir: &str, region: Option<
         // window_not_ready ou form_not_ready : réveille Riot Client s'il était masqué dans le tray et attend le montage React
         if (last_code == "window_not_ready" && !spawned_wake) || attempt == 7 {
             spawned_wake = true;
+            log("Relance de RiotClientServices.exe pour faire apparaître la fenêtre");
             spawn_riot_client_ui(services);
             sleep(220).await;
             keep_app_on_top();
@@ -998,6 +1060,11 @@ async fn submit_credentials_uia(services: &Path, riot_dir: &str, region: Option<
         sleep(380).await;
     }
 
+    log(format!(
+        "Saisie abandonnée après {attempts} essai(s) en {:.0} s, dernier état : {}",
+        started.elapsed().as_secs_f32(),
+        helper_code_label(&last_code)
+    ));
     Err(match last_code.as_str() {
         "no_password" => "Aucun mot de passe enregistré pour ce compte.",
         "window_not_ready" => "La fenêtre Riot Client n'est pas apparue à temps.",
@@ -1026,6 +1093,7 @@ async fn clear_form(riot_dir: &str) {
 }
 
 fn step(name: &str, message: &str) {
+    log(message);
     let _ = crate::overlay::app().emit("accounts:loginStep", json!({ "step": name, "message": message }));
 }
 
@@ -1036,12 +1104,16 @@ async fn launch_league_and_verify(services: &Path, riot_dir: &str, account_id: &
     // Attend que la session Riot atteigne PendingProductContext (prête à lancer un jeu)
     let ctx_deadline = Instant::now() + Duration::from_secs(60);
     let mut shown_for_action = false;
+    let mut seen = None;
+    let mut ready = false;
     while Instant::now() < ctx_deadline {
         if cancelled(tok) {
             return Ok(json!({ "cancelled": true }));
         }
         let st = read_riot_session_state().await;
+        log_session(&mut seen, st.kind);
         if st.kind == SessionKind::SignedIn && st.ready_for_game {
+            ready = true;
             break;
         }
         if (st.kind == SessionKind::Interaction || st.action_required) && !shown_for_action {
@@ -1052,6 +1124,7 @@ async fn launch_league_and_verify(services: &Path, riot_dir: &str, account_id: &
         }
         sleep(450).await;
     }
+    log(if ready { "Session prête à lancer un jeu" } else { "La session n'est pas devenue prête en 60 s : lancement tenté quand même" });
 
     align_riot_league_region().await;
     if cancelled(tok) {
@@ -1065,6 +1138,8 @@ async fn launch_league_and_verify(services: &Path, riot_dir: &str, account_id: &
     // Demande le lancement du jeu via l'API locale Riot Client et attend l'ouverture effective du client LoL
     let game_deadline = Instant::now() + Duration::from_secs(95);
     let mut launch_sent_at: Option<Instant> = None;
+    let mut launch_status: Option<Option<u16>> = None;
+    let mut league_seen = false;
     let account_low = account_id.to_lowercase();
     while Instant::now() < game_deadline {
         if cancelled(tok) {
@@ -1076,12 +1151,21 @@ async fn launch_league_and_verify(services: &Path, riot_dir: &str, account_id: &
         if !league_up && launch_sent_at.map_or(true, |t| t.elapsed() > Duration::from_millis(2500)) {
             launch_sent_at = Some(Instant::now());
             let lr = riot_api_request("POST", "/product-launcher/v1/products/league_of_legends/patchlines/live", Some(json!({}))).await;
+            let status = lr.as_ref().map(|r| r.status);
+            if launch_status != Some(status) {
+                launch_status = Some(status);
+                log(format!("Demande de lancement de League of Legends : {}", status.map_or("sans réponse".into(), |s| format!("HTTP {s}"))));
+            }
             if lr.is_some_and(|r| r.status == 424) {
                 step("launchGame", "Mise à jour League of Legends en cours dans Riot Client…");
             }
         }
 
         if league_up {
+            if !league_seen {
+                league_seen = true;
+                log("Client League of Legends détecté, attente du profil connecté");
+            }
             let rso_user = read_riot_signed_in_username().await;
             if rso_user.as_ref().is_some_and(|u| u.to_lowercase() != account_low) {
                 return Err("Un autre compte Riot a pris la session pendant le lancement.".into());
@@ -1125,6 +1209,9 @@ async fn login_account(d: &Value) -> CmdResult {
     let account_low = account_id.to_lowercase();
     let list = read_raw_accounts()?;
     let clean_riot_id = clean_text(find_raw(&list, region, &account_id).and_then(|i| list[i].get("name")));
+    log(format!("Compte : {clean_riot_id}"));
+    log(format!("Riot Client : {}", services.display()));
+    log(format!("Processus Riot et League au départ : {}", riot_procs()));
 
     // 0. Ferme League of Legends si une autre session de jeu tournait
     if league_running(&list_processes()) && truthy(d.get("closeRunning")) {
@@ -1141,7 +1228,10 @@ async fn login_account(d: &Value) -> CmdResult {
     step("openClient", "Ouverture du Riot Client…");
     let check_window = || call_helper(with_tuck(json!({ "cmd": "check_window", "riotDir": riot_dir })));
     let initial_ok = check_window().await.is_ok_and(|w| truthy(w.get("ok")));
-    if !initial_ok {
+    if initial_ok {
+        log("Fenêtre Riot Client déjà ouverte");
+    } else {
+        log("Fenêtre Riot Client absente : lancement de RiotClientServices.exe");
         spawn_riot_client_ui(&services);
     }
 
@@ -1149,6 +1239,7 @@ async fn login_account(d: &Value) -> CmdResult {
     let session_deadline = Instant::now() + Duration::from_secs(45);
     let mut sign_out_requested_at: Option<Instant> = None;
     let mut tucked_once = initial_ok;
+    let mut seen = None;
     loop {
         if cancelled(tok) {
             return Ok(json!({ "cancelled": true }));
@@ -1158,20 +1249,24 @@ async fn login_account(d: &Value) -> CmdResult {
         }
         if !tucked_once && check_window().await.is_ok_and(|w| truthy(w.get("ok"))) {
             tucked_once = true;
+            log("Fenêtre Riot Client apparue");
             keep_app_on_top();
         }
 
         let st = read_riot_session_state().await;
+        log_session(&mut seen, st.kind);
         match st.kind {
             SessionKind::SignedIn => {
                 let current_user = read_riot_signed_in_username().await;
                 if current_user.as_ref().is_some_and(|u| u.to_lowercase() == account_low) {
                     // Déjà connecté au bon compte Riot : lancement direct du jeu !
+                    log("Riot Client est déjà connecté à ce compte");
                     return launch_league_and_verify(&services, &riot_dir, &account_id, &clean_riot_id, &token).await;
                 }
                 if current_user.is_some() && sign_out_requested_at.is_none() {
                     step("signOut", "Déconnexion du compte actuel…");
                     let del = riot_api_request("DELETE", "/player-session-lifecycle/v1/session", None).await;
+                    log(format!("Riot Client est sur un autre compte, demande de déconnexion : {}", del.as_ref().map_or("sans réponse".into(), |r| format!("HTTP {}", r.status))));
                     if del.map_or(true, |r| r.status >= 400) {
                         return Err("La déconnexion automatique du compte précédent a été refusée par Riot Client.".into());
                     }
@@ -1203,6 +1298,8 @@ async fn login_account(d: &Value) -> CmdResult {
     let submitted_at = Instant::now();
     let mut retried_once = false;
     let mut mfa_notified = false;
+    let mut seen = None;
+    let mut form_seen = String::new();
 
     while Instant::now() < auth_deadline {
         if cancelled(tok) {
@@ -1211,6 +1308,7 @@ async fn login_account(d: &Value) -> CmdResult {
         }
         sleep(420).await;
         let st = read_riot_session_state().await;
+        log_session(&mut seen, st.kind);
 
         if st.kind == SessionKind::SignedIn {
             let user = read_riot_signed_in_username().await;
@@ -1236,6 +1334,15 @@ async fn login_account(d: &Value) -> CmdResult {
                 let form = call_helper(json!({ "cmd": "inspect_form", "riotDir": riot_dir })).await.unwrap_or(json!({ "ok": false }));
                 // Si les champs identifiant/mot de passe ont laissé place à l'écran de code 2FA ou à une boîte de sécurité, on affiche Riot Client
                 let doc_count = form.get("docCount").and_then(Value::as_f64).unwrap_or(f64::NAN);
+                let form_now = format!(
+                    "Formulaire après l'envoi : lisible = {}, champs identifiant et mot de passe = {}, pages = {doc_count}",
+                    truthy(form.get("ok")),
+                    truthy(form.get("hasUserPass"))
+                );
+                if form_now != form_seen {
+                    log(&form_now);
+                    form_seen = form_now;
+                }
                 if truthy(form.get("ok")) && (!truthy(form.get("hasUserPass")) || doc_count >= 2.0) {
                     mfa_notified = true;
                     show_riot(&riot_dir).await;
@@ -1246,6 +1353,7 @@ async fn login_account(d: &Value) -> CmdResult {
 
             if !retried_once && elapsed > Duration::from_millis(4800) {
                 retried_once = true;
+                log("Toujours aucun compte connecté 4,8 s après l'envoi : nouvelle saisie des identifiants");
                 let _ = submit_credentials_uia(&services, &riot_dir, region, &account_id, tok).await;
             } else if retried_once && elapsed > Duration::from_millis(10500) {
                 // Efface systématiquement l'identifiant confidentiel avant d'interrompre la tentative
@@ -1316,13 +1424,33 @@ pub async fn accounts_refresh_all(app: tauri::AppHandle) -> CmdResult {
 
 #[tauri::command]
 pub async fn accounts_preflight(data: Option<Value>) -> CmdResult {
+    log_start();
     let current = read_connected_summoner().await;
-    preflight_login(&arg(data), current).await
+    let res = preflight_login(&arg(data), current).await;
+    if let Err(e) = &res {
+        log(format!("ÉCHEC avant la connexion : {e}"));
+    }
+    res
 }
 
 #[tauri::command]
 pub async fn accounts_login(data: Option<Value>) -> CmdResult {
-    login_account(&arg(data)).await
+    log_start();
+    let res = login_account(&arg(data)).await;
+    match &res {
+        Err(e) => {
+            log(format!("ÉCHEC : {e}"));
+            log(format!("Processus Riot et League à l'échec : {}", riot_procs()));
+        }
+        Ok(v) if truthy(v.get("cancelled")) => log("Connexion annulée"),
+        Ok(_) => log("Connexion réussie"),
+    }
+    res
+}
+
+#[tauri::command]
+pub async fn accounts_login_log() -> CmdResult {
+    Ok(json!(LOGIN_LOG.lock().unwrap().as_ref().map(|(_, lines)| lines.clone()).unwrap_or_default()))
 }
 
 #[tauri::command]

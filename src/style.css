@@ -1481,6 +1481,22 @@ main > section.active {
 }
 .login-actions { display: flex; gap: 10px; justify-content: center; margin-top: -4px; }
 .login-actions .btn { min-width: 96px; height: 34px; }
+/* Journal de connexion : au-dessus de l'écran de connexion */
+#loginLogOverlay { z-index: 8600; }
+.modal.login-log { width: min(760px, 100%); }
+.login-log-hint { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+.login-log-text {
+  margin: 0;
+  max-height: 50vh;
+  overflow: auto;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: 12px/1.65 Consolas, monospace;
+  color: var(--gold-text);
+  white-space: pre-wrap;
+  user-select: text;
+}
 
 /* ============================================================================
    BRIQUES PARTAGÉES & ONGLETS COMPAGNON (PROFIL, DRAFT, BUILDS, LIVE, NOTES)

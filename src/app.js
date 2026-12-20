@@ -965,6 +965,7 @@ function setLoginStageStep(stepKey, message = '', isErr = false) {
   $('loginStatusMsg').textContent = isDone ? '' : (message || '');
   $('loginStatusMsg').hidden = isDone || !message;
   $('btnLoginRetype').hidden = !isErr;
+  $('btnLoginLog').hidden = !isErr;
   $('btnLoginClose').textContent = (isDone || isErr) ? 'Fermer' : 'Annuler';
 }
 
@@ -1035,6 +1036,17 @@ $('btnLoginClose').onclick = () => {
   loginRunning = false;
   $('loginOverlay').hidden = true;
 };
+
+$('btnLoginLog').onclick = async () => {
+  const lines = await api.getLoginLog().catch(() => []);
+  $('loginLogText').textContent = lines.length ? lines.join('\n') : 'Journal vide.';
+  $('loginLogOverlay').hidden = false;
+};
+$('btnLoginLogCopy').onclick = async () => {
+  await navigator.clipboard.writeText($('loginLogText').textContent);
+  showToast('Journal copié');
+};
+$('btnLoginLogClose').onclick = () => { $('loginLogOverlay').hidden = true; };
 
 // ============================================================================
 // BRIQUES D'AFFICHAGE DU JEU (PROFIL, CHAMP SELECT, BUILDS, EN PARTIE)

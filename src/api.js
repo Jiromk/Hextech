@@ -52,6 +52,7 @@
     onRefreshProgress: on('accounts:refreshProgress'),
     preflightAccountLogin: data => call('accounts_preflight', data),
     loginAccount: data => call('accounts_login', data),
+    getLoginLog: () => call('accounts_login_log'),
     cancelAccountLogin: () => call('accounts_cancel_login'),
     retypeAccount: data => call('accounts_retype', data),
     onLoginStep: on('accounts:loginStep'),

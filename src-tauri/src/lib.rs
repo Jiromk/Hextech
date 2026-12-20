@@ -322,6 +322,7 @@ pub fn run() {
             accounts::accounts_refresh_all,
             accounts::accounts_preflight,
             accounts::accounts_login,
+            accounts::accounts_login_log,
             accounts::accounts_cancel_login,
             accounts::accounts_retype,
             accounts::accounts_open_folder,
