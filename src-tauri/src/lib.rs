@@ -329,6 +329,8 @@ pub fn run() {
             accounts::lp_overview,
             accounts::lp_record_live,
             accounts::profile_opgg_season,
+            accounts::accounts_collection_record,
+            accounts::accounts_collection,
             updater::update_status,
             updater::update_restart,
         ])

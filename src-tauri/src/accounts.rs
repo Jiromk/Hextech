@@ -1081,26 +1081,24 @@ async fn retype_credentials(d: &Value) -> CmdResult {
     submit_credentials_uia(&services, &riot_dir, d.get("region"), &js_string(d.get("account_id")), None).await
 }
 
-/// Demande à Riot Client d'afficher (« show ») ou de masquer (« hide ») son interface.
-/// Passer par son API garde son état cohérent : une fenêtre masquée de l'extérieur reste figée
-/// sur l'ancien compte, invisible pour Windows UI Automation, et Riot Client ne la rouvre plus.
-async fn riot_ux(action: &str) -> bool {
-    riot_api_request("POST", &format!("/riot-client-lifecycle/v1/{action}"), None).await.is_some_and(|r| r.status < 300)
+/// Demande à Riot Client d'afficher son interface. Une fois masquée par `hide_riot`, sa fenêtre reste figée
+/// sur l'ancien compte, invisible pour Windows UI Automation, et relancer RiotClientServices.exe ne la rouvre pas.
+/// L'inverse (« hide ») est à éviter : sans jeu lancé, Riot Client passe en arrière-plan et son API ne répond plus.
+async fn riot_ux_show() -> bool {
+    riot_api_request("POST", "/riot-client-lifecycle/v1/show", None).await.is_some_and(|r| r.status < 300)
 }
 
 async fn hide_riot(riot_dir: &str) {
-    if !riot_ux("hide").await {
-        let _ = call_helper(json!({ "cmd": "hide_riot", "riotDir": riot_dir })).await;
-    }
+    let _ = call_helper(json!({ "cmd": "hide_riot", "riotDir": riot_dir })).await;
 }
 async fn show_riot(riot_dir: &str) {
-    riot_ux("show").await;
+    riot_ux_show().await;
     let _ = call_helper(json!({ "cmd": "show_riot", "riotDir": riot_dir })).await;
 }
 
 /// Fait apparaître la fenêtre Riot Client : par son API s'il tourne déjà, sinon en le lançant.
 async fn open_riot_window(services: &Path) {
-    if riot_ux("show").await {
+    if riot_ux_show().await {
         log("Demande d'affichage de sa fenêtre envoyée à Riot Client");
     } else {
         log("Riot Client ne répond pas : lancement de RiotClientServices.exe");
@@ -1150,15 +1148,24 @@ async fn launch_league_and_verify(services: &Path, riot_dir: &str, account_id: &
         return Ok(json!({ "cancelled": true }));
     }
 
+    // Après une déconnexion, Riot Client garde l'autorisation « lol » du compte précédent : le client League
+    // s'ouvrirait sur l'ancien compte ou resterait sans session. On la retire tant que League est fermé.
+    if !league_running(&list_processes()) {
+        let del = riot_api_request("DELETE", "/rso-auth/v2/authorizations/lol", None).await;
+        log(format!("Retrait de l'ancienne autorisation League dans Riot Client : {}", del.map_or("sans réponse".into(), |r| format!("HTTP {}", r.status))));
+    }
+
     // Masque Riot Client dès que la session est authentifiée et prête à lancer le jeu
     hide_riot(riot_dir).await;
     step("launchGame", "Lancement de League of Legends…");
 
     // Demande le lancement du jeu via l'API locale Riot Client et attend l'ouverture effective du client LoL
-    let game_deadline = Instant::now() + Duration::from_secs(95);
+    let mut game_deadline = Instant::now() + Duration::from_secs(95);
     let mut launch_sent_at: Option<Instant> = None;
     let mut launch_status: Option<Option<u16>> = None;
     let mut league_seen = false;
+    let mut no_session_since: Option<Instant> = None;
+    let mut relaunched = false;
     let account_low = account_id.to_lowercase();
     while Instant::now() < game_deadline {
         if cancelled(tok) {
@@ -1184,6 +1191,18 @@ async fn launch_league_and_verify(services: &Path, riot_dir: &str, account_id: &
             if !league_seen {
                 league_seen = true;
                 log("Client League of Legends détecté, attente du profil connecté");
+            }
+            // Juste après un changement de compte, Riot Client ne transmet parfois pas au client League la
+            // configuration du nouveau compte : il répond mais reste sans session. Une relance le débloque.
+            if !crate::champselect::lcu().get("/lol-login/v1/session").await.is_err_and(|e| e == "HTTP 404") {
+                no_session_since = None;
+            } else if no_session_since.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(10) && !relaunched {
+                relaunched = true;
+                log("Client League ouvert mais sans session depuis 10 s : fermeture et relance");
+                close_league_processes().await;
+                (league_seen, no_session_since, launch_sent_at, launch_status) = (false, None, None, None);
+                game_deadline = Instant::now() + Duration::from_secs(95);
+                continue;
             }
             let rso_user = read_riot_signed_in_username().await;
             if rso_user.as_ref().is_some_and(|u| u.to_lowercase() != account_low) {
@@ -1548,6 +1567,67 @@ async fn opgg_season(d: &Value) -> CmdResult {
 #[tauri::command]
 pub async fn profile_opgg_season(data: Option<Value>) -> CmdResult {
     opgg_season(&arg(data)).await
+}
+
+// ---------------------------------------------------------------- collection (skins, champions, monnaies)
+
+fn collections_path() -> PathBuf {
+    user_data_dir().join("collections.json")
+}
+
+/// Relève la collection du compte connecté au client LoL et la garde pour l'afficher ensuite hors connexion :
+/// ces données ne sont lisibles que lorsque le compte est connecté. Seuls les comptes enregistrés sont relevés.
+async fn record_collection() -> CmdResult {
+    let lcu = crate::champselect::lcu();
+    let me = lcu.get("/lol-summoner/v1/current-summoner").await?;
+    let riot_id = format!("{}#{}", js_string(me.get("gameName")), js_string(me.get("tagLine"))).to_lowercase();
+    if !read_raw_accounts()?.iter().any(|a| clean_text(a.get("name")).to_lowercase() == riot_id) {
+        return Ok(Value::Null);
+    }
+    let sid = me.get("summonerId").and_then(Value::as_u64).ok_or("Invocateur inconnu")?;
+    let inventory = format!("/lol-champions/v1/inventories/{sid}");
+    let (skins_url, champs_url) = (format!("{inventory}/skins-minimal"), format!("{inventory}/champions-minimal"));
+    let (skins, champs, wallet) = tokio::join!(
+        lcu.get(&skins_url),
+        lcu.get(&champs_url),
+        lcu.get("/lol-inventory/v1/wallet?currencyTypes=%5B%22RP%22,%22lol_blue_essence%22%5D"),
+    );
+    let (skins, champs, wallet) = (skins?, champs?, wallet?);
+    let owned = |x: &Value| x.pointer("/ownership/owned") == Some(&json!(true));
+    // Vrais champions seulement : le client liste aussi des variantes de modes de jeu (identifiants 60000 et plus).
+    let real = |id: Option<&Value>| id.and_then(Value::as_i64).is_some_and(|id| id > 0 && id < 60000);
+    let champs: Vec<&Value> = champs.as_array().map(|c| c.iter().filter(|c| real(c.get("id"))).collect()).unwrap_or_default();
+    if champs.is_empty() {
+        return Err("Inventaire pas encore chargé".into());
+    }
+    let skins: Vec<Value> = skins
+        .as_array()
+        .map(|s| s.iter().filter(|s| owned(*s) && !truthy(s.get("isBase")) && real(s.get("championId"))).map(|s| json!({ "id": s.get("id"), "championId": s.get("championId"), "name": s.get("name"), "tilePath": s.get("tilePath") })).collect())
+        .unwrap_or_default();
+    let snap = json!({
+        "ts": now_ms(),
+        "level": me.get("summonerLevel"),
+        "rp": wallet.get("RP"),
+        "be": wallet.get("lol_blue_essence"),
+        "champions": champs.iter().filter(|c| owned(**c)).count(),
+        "championsTotal": champs.len(),
+        "skins": skins,
+    });
+    let mut all = read_json(&collections_path()).filter(Value::is_object).unwrap_or_else(|| json!({}));
+    all[riot_id.as_str()] = snap.clone();
+    crate::common::write_json(&collections_path(), &all).map_err(|e| e.to_string())?;
+    Ok(snap)
+}
+
+#[tauri::command]
+pub async fn accounts_collection_record() -> CmdResult {
+    record_collection().await
+}
+
+#[tauri::command]
+pub async fn accounts_collection(data: Option<Value>) -> CmdResult {
+    let key = clean_text(arg(data).get("name")).to_lowercase();
+    Ok(read_json(&collections_path()).and_then(|c| c.get(&key).cloned()).unwrap_or(Value::Null))
 }
 
 /// Initialisation au démarrage : extraction du helper Win32 embarqué.

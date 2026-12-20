@@ -330,6 +330,25 @@
         <div id="recapContent"></div>
       </section>
 
+      <!-- Fiche d'un compte (ouverte en cliquant sur sa carte dans Comptes) -->
+      <section id="accountDetail">
+        <div class="collection-header compact live-top-head">
+          <div>
+            <p id="adEyebrow" class="collection-eyebrow">FICHE DU COMPTE</p>
+            <h1 id="adTitle">COMPTE</h1>
+          </div>
+          <div class="live-top-right">
+            <button id="btnAdBack" type="button" class="btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3.5M7.5 3.8L3.3 8L7.5 12.2"/></svg>Retour aux comptes</button>
+            <button id="btnAdLogin" type="button" class="btn btn-play"><span class="play-chevron">›</span><span id="adLoginLabel">CONNEXION</span></button>
+          </div>
+        </div>
+        <div class="seg" id="adTabs">
+          <button type="button" data-adtab="stats" class="active">Statistiques</button>
+          <button type="button" data-adtab="collection">Collection</button>
+        </div>
+        <div id="adContent"></div>
+      </section>
+
       <!-- ONGLET 5 : PARAMÈTRES (RACCOURCIS, WIDGETS OVERLAY & AUTOMATISATIONS) -->
       <section id="settings">
         <div class="collection-header compact">

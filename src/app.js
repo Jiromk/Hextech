@@ -677,6 +677,7 @@ function renderAccounts() {
       </div>
     </article>`;
   }).join('');
+  renderAccountDetailHead();
 }
 
 async function loadAccountsList() {
@@ -775,7 +776,7 @@ $('accountsContainer').onclick = async e => {
   const acc = accState.list[Number(card.dataset.aidx)];
   if (!acc) return;
   const actEl = e.target.closest('[data-cact]');
-  if (!actEl) return;
+  if (!actEl) return openAccountDetail(acc);
   const act = actEl.dataset.cact;
   if (act === 'login') return startAccountLogin(acc);
   if (act === 'lpCurve') return openAccountLpModal(acc);
@@ -795,14 +796,6 @@ $('accountsContainer').oncontextmenu = e => {
   e.preventDefault();
   const acc = accState.list[Number(card.dataset.aidx)];
   if (acc) openAccountMenu(acc, e.clientX, e.clientY);
-};
-
-$('accountsContainer').ondblclick = e => {
-  if (e.target.closest('button')) return;
-  const card = e.target.closest('.acc-card');
-  if (!card) return;
-  const acc = accState.list[Number(card.dataset.aidx)];
-  if (acc) openEditAccountModal(acc);
 };
 
 menuEl.onclick = async e => {
@@ -1365,6 +1358,16 @@ async function loadStats() {
   const profileIcon = `${CD}v1/profile-icons/${me.profileIconId}.jpg`;
 
   connectedRiotId = `${me.gameName}#${me.tagLine}`.toLowerCase();
+  if (collectionRecordedFor !== connectedRiotId) {
+    const rid = connectedRiotId;
+    api.recordCollection().then(snap => {
+      collectionRecordedFor = rid;
+      if (snap && accDetailKey() === rid) {
+        accDetail.collection = snap;
+        if (accDetail.tab === 'collection') renderAccountDetail();
+      }
+    }).catch(() => {});
+  }
   if (lastAutoSelectedRiotId !== connectedRiotId) {
     accState.selectedLpAccount = connectedRiotId;
     lastAutoSelectedRiotId = connectedRiotId;
@@ -1771,6 +1774,161 @@ if ($('lpModalOverlay')) {
     if (e.target === $('lpModalOverlay')) $('lpModalOverlay').hidden = true;
   };
 }
+
+// ---------- Fiche d'un compte : statistiques OP.GG et collection relevée à sa dernière connexion ----------
+const accDetail = { acc: null, tab: 'stats', season: null, seasonLoading: false, collection: null, skinSearch: '' };
+let collectionRecordedFor = '';
+
+const accDetailKey = () => String(accDetail.acc?.name || '').toLowerCase();
+
+function renderAccountDetailHead() {
+  const a = accDetail.acc;
+  if (!a) return;
+  $('adEyebrow').textContent = `FICHE DU COMPTE · ${a.region_display || ''}`;
+  $('adTitle').textContent = publicRiotId(a);
+  $('adLoginLabel').textContent = connectedRiotId && accDetailKey() === connectedRiotId ? 'CONNECTÉ' : 'CONNEXION';
+}
+
+function accDetailStatsHtml() {
+  const a = accDetail.acc, s = accDetail.season;
+  const tk = normTierKey(a.tier);
+  const games = (s?.wins ?? 0) + (s?.losses ?? 0);
+  const wr = games ? Math.round((100 * s.wins) / games) : 0;
+  const champs = s?.championStats ?? [];
+  const wait = accDetail.seasonLoading ? 'Chargement…' : '—';
+  return `
+    <div class="acc-dash-tiles ad-tiles">
+      <div class="dash-tile">
+        <span class="dash-label">Rang Solo/Duo</span>
+        <b class="dash-rank"><img src="${miniCrestUrl(a.tier)}" alt="">${esc(formatTierFr(a.tier, a.division))}${tk !== 'UNRANKED' && a.lp !== '' ? ` <i>${esc(a.lp)} LP</i>` : ''}</b>
+        <small>Saison passée : ${esc(formatPrevSeasonFr(a.finished_last_season || a.reached_last_season || 'Unranked'))}</small>
+      </div>
+      <div class="dash-tile">
+        <span class="dash-label">Bilan classé</span>
+        <b>${games ? `${s.wins}V · ${s.losses}D` : wait}</b>
+        <small>${games ? `<b class="${wr >= 50 ? 'good' : 'bad'}">${wr}%</b> de victoires · ${esc(s.queueLabel || 'Solo/Duo')}` : 'Saison en cours'}</small>
+      </div>
+      <div class="dash-tile">
+        <span class="dash-label">Niveau</span>
+        <b>${esc(a.level || s?.level || '—')}</b>
+        <small>${esc(a.region_display || '')}</small>
+      </div>
+      <div class="dash-tile">
+        <span class="dash-label">Champions joués</span>
+        <b>${s ? champs.length : wait}</b>
+        <small>${champs.length ? `Le plus joué : ${esc(champName(champs[0].id))}` : 'Classé, saison en cours'}</small>
+      </div>
+    </div>
+    <div class="card panel lp-evo-panel">${buildIndividualLpBlockHtml(accState.lpOverview?.accounts?.[accDetailKey()], '')}</div>
+    <div class="section-bar">
+      <h2>Performances par champion</h2>
+      <span class="section-hint">Saison classée · source OP.GG · clic = build du champion</span>
+    </div>
+    ${champs.length ? `<div class="table-frame"><table>
+      <thead><tr><th></th><th>Champion</th><th>Parties</th><th>Victoires</th><th>KDA</th><th>CS/min</th><th></th></tr></thead>
+      <tbody>${champs.map(c => {
+        const cwr = Math.round(c.winRate ?? 0), kda = Number(c.kda ?? 0).toFixed(2);
+        return `<tr data-champ="${c.id}">
+          <td>${champIcon(c.id)}</td>
+          <td><b>${esc(champName(c.id))}</b></td>
+          <td>${c.games}</td>
+          <td><div class="wr"><div class="wr-bar"><div class="${cwr >= 50 ? 'good' : 'bad'}" style="width:${cwr}%"></div></div><b class="${cwr >= 50 ? 'good' : 'bad'}">${cwr}%</b></div></td>
+          <td><span class="kda-pill ${kdaClass(kda)}">${kda}</span></td>
+          <td>${c.csm != null ? Number(c.csm).toFixed(1) : '–'}</td>
+          <td class="td-arrow">Build ›</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>` : `<div class="empty-box">${accDetail.seasonLoading ? 'Chargement des statistiques OP.GG…'
+      : !String(a.name || '').includes('#') ? 'Ajoute un Riot ID (Nom#TAG) à ce compte pour charger ses statistiques.'
+      : 'Aucune partie classée trouvée sur OP.GG pour cette saison.'}</div>`}`;
+}
+
+function accDetailSkinsHtml() {
+  const q = accDetail.skinSearch.trim().toLowerCase();
+  const all = accDetail.collection.skins.map(s => ({ ...s, champ: data.champs[s.championId]?.name ?? '' }));
+  const list = all
+    .filter(s => !q || `${s.name} ${s.champ}`.toLowerCase().includes(q))
+    .sort((x, y) => x.champ.localeCompare(y.champ, 'fr') || String(x.name).localeCompare(String(y.name), 'fr'));
+  $('adSkinCount').textContent = q ? `${list.length} sur ${all.length} skins` : `${all.length} skin${all.length > 1 ? 's' : ''}`;
+  return list.length ? list.map(s => `<figure class="skin-tile">
+      <img src="${asset(s.tilePath)}" alt="" loading="lazy">
+      <figcaption><b>${esc(s.name)}</b><small>${esc(s.champ)}</small></figcaption>
+    </figure>`).join('') : '<div class="empty-box">Aucun skin ne correspond à la recherche.</div>';
+}
+
+function accDetailCollectionHtml() {
+  const c = accDetail.collection;
+  if (!c) {
+    return `<div class="empty-box">Aucun relevé pour ce compte. Les skins ne sont lisibles que lorsque le compte est connecté : connecte-le une fois depuis Hextech et sa collection sera enregistrée ici.</div>`;
+  }
+  const nf = n => (n == null ? '—' : Number(n).toLocaleString('fr-FR'));
+  const when = new Date(c.ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `
+    <div class="acc-dash-tiles ad-tiles">
+      <div class="dash-tile"><span class="dash-label">Skins</span><b>${c.skins.length}</b><small>Hors chromas</small></div>
+      <div class="dash-tile"><span class="dash-label">Champions</span><b>${c.champions}</b><small>sur ${c.championsTotal}</small></div>
+      <div class="dash-tile"><span class="dash-label">Riot Points</span><b>${nf(c.rp)}</b><small>RP</small></div>
+      <div class="dash-tile"><span class="dash-label">Essence bleue</span><b>${nf(c.be)}</b><small>EB</small></div>
+    </div>
+    <div class="section-bar">
+      <h2>Skins possédés</h2>
+      <span class="section-hint">Relevé du ${esc(when)}, à la dernière connexion de ce compte</span>
+    </div>
+    <div class="ad-skin-bar">
+      <div class="search">
+        ${ICO(ICONS.search, 'search-ico')}
+        <input id="adSkinSearch" type="search" placeholder="Rechercher un skin ou un champion…" value="${esc(accDetail.skinSearch)}">
+      </div>
+      <span id="adSkinCount" class="summary-count"></span>
+    </div>
+    <div id="adSkinGrid" class="skin-grid"></div>`;
+}
+
+function renderAccountDetail() {
+  if (!accDetail.acc) return;
+  renderAccountDetailHead();
+  document.querySelectorAll('#adTabs button').forEach(b => b.classList.toggle('active', b.dataset.adtab === accDetail.tab));
+  $('adContent').innerHTML = accDetail.tab === 'collection' ? accDetailCollectionHtml() : accDetailStatsHtml();
+  if ($('adSkinGrid')) $('adSkinGrid').innerHTML = accDetailSkinsHtml();
+}
+
+async function openAccountDetail(acc) {
+  Object.assign(accDetail, { acc, tab: 'stats', season: null, seasonLoading: true, collection: null, skinSearch: '' });
+  renderAccountDetail();
+  switchTab('accountDetail');
+  api.getCollection({ name: acc.name }).catch(() => null).then(c => {
+    if (accDetail.acc !== acc) return;
+    accDetail.collection = c;
+    if (accDetail.tab === 'collection') renderAccountDetail();
+  });
+  const [gn, tl] = String(acc.name || '').split('#');
+  const res = gn && tl ? await api.getOpggSeasonProfile({ gameName: gn, tagLine: tl, region: acc.region }).catch(() => null) : null;
+  if (accDetail.acc !== acc) return;
+  accDetail.season = res?.season || null;
+  accDetail.seasonLoading = false;
+  if (res?.overview) accState.lpOverview = res.overview;
+  if (accDetail.tab === 'stats') renderAccountDetail();
+}
+
+$('btnAdBack').onclick = () => switchTab('accounts');
+$('btnAdLogin').onclick = () => accDetail.acc && startAccountLogin(accDetail.acc);
+$('adTabs').onclick = e => {
+  const b = e.target.closest('button[data-adtab]');
+  if (!b || b.dataset.adtab === accDetail.tab) return;
+  accDetail.tab = b.dataset.adtab;
+  renderAccountDetail();
+};
+$('adContent').oninput = e => {
+  if (e.target.id !== 'adSkinSearch') return;
+  accDetail.skinSearch = e.target.value;
+  $('adSkinGrid').innerHTML = accDetailSkinsHtml();
+};
+$('adContent').onclick = e => {
+  const row = e.target.closest('tr[data-champ]');
+  if (!row) return;
+  selectBuildChamp(Number(row.dataset.champ), true);
+  switchTab('builds');
+};
 
 // ---------- Recommandations concrètes d'objets Anti-compo & Jauge AD/AP ----------
 const ANTI_HEALERS = new Set([16, 36, 266, 233, 19, 8, 517, 350, 154, 50, 9, 267, 902, 420, 48, 2, 141, 887, 11, 75, 37, 147, 114, 58, 223]);
@@ -4068,6 +4226,7 @@ async function tick() {
 function setStatus(connected) {
   if (!connected) {
     connectedRiotId = null;
+    collectionRecordedFor = '';
     renderAccounts();
   } else {
     statsAt = 0;

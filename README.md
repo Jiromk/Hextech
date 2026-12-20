@@ -10,7 +10,7 @@ Site : [jiromk.github.io/Hextech](https://jiromk.github.io/Hextech/). Une questi
 
 ## Fonctionnalités
 
-- **Comptes** : tous tes comptes au même endroit, rang et LP à jour, courbe de LP, connexion en un clic au client Riot (les mots de passe restent dans le Gestionnaire d'identification de Windows).
+- **Comptes** : tous tes comptes au même endroit, rang et LP à jour, courbe de LP, fiche de chaque compte (statistiques de la saison, skins et champions possédés), connexion en un clic au client Riot (les mots de passe restent dans le Gestionnaire d'identification de Windows).
 - **Profil** : statistiques de la saison et historique des parties, filtrable par file.
 - **Builds** : runes, sorts et objets par champion et par poste, importables dans le client en un clic (ou automatiquement).
 - **Sélection des champions** : acceptation automatique de la partie, bannissement et choix automatiques (listes par rôle, pré-sélection pour montrer ton champion à tes alliés), analyse des joueurs.

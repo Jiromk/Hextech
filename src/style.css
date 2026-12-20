@@ -819,6 +819,21 @@ main > section.active {
 #accounts .search { min-width: 280px; }
 .acc-mode-seg button { padding: 0 11px; font-size: 11.5px; }
 
+/* Fiche d'un compte (clic sur une carte) */
+.acc-card { cursor: pointer; }
+#adTabs { display: inline-flex; margin-bottom: 14px; }
+#adTabs button { padding: 0 18px; }
+.ad-skin-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.ad-skin-bar .search { min-width: 320px; }
+.skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.skin-grid .empty-box { grid-column: 1 / -1; }
+.skin-tile { margin: 0; min-width: 0; border: 1px solid rgba(200, 170, 110, 0.16); background: rgba(6, 15, 24, 0.88); }
+.skin-tile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #050e16; }
+.skin-tile figcaption { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px 8px; }
+.skin-tile b, .skin-tile small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skin-tile b { font: 700 12px/1.25 var(--serif); color: var(--gold-bright); }
+.skin-tile small { font-size: 11px; color: var(--faint); }
+
 /* Bande de statistiques */
 .acc-dash {
   display: grid;

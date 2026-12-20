@@ -61,6 +61,8 @@
     getLpOverview: () => call('lp_overview'),
     recordLiveLp: data => call('lp_record_live', data),
     getOpggSeasonProfile: data => call('profile_opgg_season', data),
+    recordCollection: () => call('accounts_collection_record'),
+    getCollection: data => call('accounts_collection', data),
     onNavGoto: on('nav:goto'),
     quitApp: () => fire('app_quit'),
     getUpdateStatus: () => call('update_status'),
