@@ -167,3 +167,16 @@ main > section, .top, .foot { width: min(var(--wrap), 100% - 48px); margin-inlin
   .features, .install, .faq, .community { padding-top: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Page du direct */
+.live { padding: 48px 0 64px; text-align: center; }
+.live-stage { position: relative; aspect-ratio: 16 / 9; background: #02070c; border: 1px solid var(--line); }
+.live-stage video { width: 100%; height: 100%; display: block; }
+.live-card { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 24px; background: rgba(2, 7, 12, 0.86); }
+.live-card[hidden] { display: none; }
+.live-info { position: absolute; top: 12px; left: 12px; display: grid; gap: 2px; padding: 8px 14px; background: rgba(2, 7, 12, 0.8); border-left: 3px solid var(--gold); text-align: left; font-size: 13px; color: var(--gold-text); }
+.live-info[hidden] { display: none; }
+.live-info b { font-size: 16px; color: var(--gold-bright); }
+.live-card p { margin: 0; color: var(--muted); }
+.live-bar .btn[hidden] { display: none; }
+.live-bar { display: flex; justify-content: space-between; align-items: center; min-height: 40px; margin-top: 12px; color: var(--muted); font-size: 14px; }
