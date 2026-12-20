@@ -1052,8 +1052,7 @@ async fn submit_credentials_uia(services: &Path, riot_dir: &str, region: Option<
         // window_not_ready ou form_not_ready : réveille Riot Client s'il était masqué dans le tray et attend le montage React
         if (last_code == "window_not_ready" && !spawned_wake) || attempt == 7 {
             spawned_wake = true;
-            log("Relance de RiotClientServices.exe pour faire apparaître la fenêtre");
-            spawn_riot_client_ui(services);
+            open_riot_window(services).await;
             sleep(220).await;
             keep_app_on_top();
         }
@@ -1082,11 +1081,31 @@ async fn retype_credentials(d: &Value) -> CmdResult {
     submit_credentials_uia(&services, &riot_dir, d.get("region"), &js_string(d.get("account_id")), None).await
 }
 
+/// Demande à Riot Client d'afficher (« show ») ou de masquer (« hide ») son interface.
+/// Passer par son API garde son état cohérent : une fenêtre masquée de l'extérieur reste figée
+/// sur l'ancien compte, invisible pour Windows UI Automation, et Riot Client ne la rouvre plus.
+async fn riot_ux(action: &str) -> bool {
+    riot_api_request("POST", &format!("/riot-client-lifecycle/v1/{action}"), None).await.is_some_and(|r| r.status < 300)
+}
+
 async fn hide_riot(riot_dir: &str) {
-    let _ = call_helper(json!({ "cmd": "hide_riot", "riotDir": riot_dir })).await;
+    if !riot_ux("hide").await {
+        let _ = call_helper(json!({ "cmd": "hide_riot", "riotDir": riot_dir })).await;
+    }
 }
 async fn show_riot(riot_dir: &str) {
+    riot_ux("show").await;
     let _ = call_helper(json!({ "cmd": "show_riot", "riotDir": riot_dir })).await;
+}
+
+/// Fait apparaître la fenêtre Riot Client : par son API s'il tourne déjà, sinon en le lançant.
+async fn open_riot_window(services: &Path) {
+    if riot_ux("show").await {
+        log("Demande d'affichage de sa fenêtre envoyée à Riot Client");
+    } else {
+        log("Riot Client ne répond pas : lancement de RiotClientServices.exe");
+        spawn_riot_client_ui(services);
+    }
 }
 async fn clear_form(riot_dir: &str) {
     let _ = call_helper(json!({ "cmd": "clear_form", "riotDir": riot_dir })).await;
@@ -1231,8 +1250,7 @@ async fn login_account(d: &Value) -> CmdResult {
     if initial_ok {
         log("Fenêtre Riot Client déjà ouverte");
     } else {
-        log("Fenêtre Riot Client absente : lancement de RiotClientServices.exe");
-        spawn_riot_client_ui(&services);
+        open_riot_window(&services).await;
     }
 
     // Attend que l'API de session du Riot Client réponde, maintient Riot Client derrière Hextech et déconnecte un éventuel autre compte (Étape 2)
